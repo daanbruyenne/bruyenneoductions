@@ -31,12 +31,16 @@
   </main>
   <footer class="legal-footer"><span>© 2026 Bruyenne Productions</span><nav class="legal-links"><a href="privacy.html">Privacy</a><a href="cookies.html">Cookies</a><a href="voorwaarden.html">Websitevoorwaarden</a></nav></footer>
 
-  <aside class="cookie-notice" data-cookie-notice role="status" aria-label="Cookie-informatie">
-    <div class="cookie-notice-copy">
-      <span class="cookie-notice-label">Cookie-informatie</span>
-      <p>Deze website gebruikt momenteel geen eigen analytische of marketingcookies. Externe diensten, zoals Google Fonts, kunnen wel technische gegevens verwerken. <a href="cookies.html">Lees ons cookiebeleid</a>.</p>
-    </div>
-    <div class="cookie-notice-actions"><button class="cookie-notice-close" type="button" data-cookie-notice-close>Begrepen</button></div>
-  </aside>
+  <div class="cookie-notice-overlay" data-cookie-notice-overlay>
+    <section class="cookie-notice" role="dialog" aria-modal="true" aria-labelledby="cookie-notice-title" aria-describedby="cookie-notice-description">
+      <div class="cookie-notice-copy">
+        <span class="cookie-notice-label">Bruyenne Productions · Cookie-informatie</span>
+        <h2 id="cookie-notice-title">Een kleine nota over cookies.</h2>
+        <p id="cookie-notice-description">Deze website gebruikt momenteel geen eigen analytische of marketingcookies. Externe diensten, zoals Google Fonts, kunnen wel technische gegevens verwerken. In ons cookiebeleid lees je precies wat dat betekent en hoe we met je gegevens omgaan.</p>
+        <p style="margin-top:12px"><a href="cookies.html">Lees ons cookiebeleid</a></p>
+      </div>
+      <div class="cookie-notice-actions"><button class="cookie-notice-close" type="button" data-cookie-notice-close>Verder naar de website</button></div>
+    </section>
+  </div>
 </body>
 </html>
