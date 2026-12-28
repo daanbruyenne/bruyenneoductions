@@ -126,3 +126,4 @@ a { color: inherit; text-decoration: none; }
   .department p { font-size: 11px; }
   .site-footer { flex-direction: column; align-items: flex-start; gap: 12px; }
 }
+.contact-coming-soon { display: inline-block; margin-top: 25px; padding: 15px 0; border-bottom: 1px solid var(--yellow); color: #d0d6de; font-size: 13px; }
