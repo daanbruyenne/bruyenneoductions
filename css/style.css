@@ -157,3 +157,14 @@ a { color: inherit; text-decoration: none; }
   .contact-details { flex-direction: column; gap: 10px; }
   .footer-socials { width: 100%; gap: 18px; }
 }
+
+/* Team */
+.team { padding-top: 110px; padding-bottom: 120px; }
+.team-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin-top: 58px; background: rgba(20,38,61,.15); border: 1px solid rgba(20,38,61,.15); }
+.team-member { min-height: 330px; padding: 30px 28px; background: var(--paper, #f4f5f6); display: flex; flex-direction: column; align-items: flex-start; }
+.team-number { color: #8a929c; font-size: 9px; font-weight: 700; letter-spacing: .12em; }
+.team-member h3 { margin: 48px 0 6px; color: var(--ink, #14263d); font: 700 clamp(23px, 2.2vw, 30px)/1.1 var(--font-display, 'Manrope', sans-serif); letter-spacing: -.045em; }
+.team-role { margin: 0 0 20px; color: #9a7a1a; font-size: 11px; font-weight: 700; }
+.team-member > p:not(.team-role) { max-width: 340px; margin: 0; color: var(--muted, #687482); font-size: 12px; line-height: 1.85; }
+.team-trait { margin-top: auto; padding-top: 28px; color: var(--ink, #14263d); font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+@media (max-width: 800px) { .team { padding-top: 80px; padding-bottom: 85px; } .team-grid { grid-template-columns: 1fr; margin-top: 38px; } .team-member { min-height: 270px; } .team-member h3 { margin-top: 34px; } }
