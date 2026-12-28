@@ -1,0 +1,12 @@
+const blYear=document.querySelector("#bl-year");if(blYear)blYear.textContent=new Date().getFullYear();
+const modal=document.querySelector("#quote-modal");
+const packageField=document.querySelector("#quote-package");
+const quoteStatus=document.querySelector("#quote-status");
+function openQuote(packageName){if(!modal)return;packageField.value=packageName||"Nog te bespreken";modal.classList.add("is-open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";const first=modal.querySelector('input[name="name"]');if(first)first.focus();}
+function closeQuote(){if(!modal)return;modal.classList.remove("is-open");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";}
+document.querySelectorAll("[data-package]").forEach(button=>button.addEventListener("click",()=>openQuote(button.dataset.package)));
+document.querySelectorAll("[data-open-quote]").forEach(button=>button.addEventListener("click",()=>openQuote(button.dataset.package)));
+document.querySelectorAll("[data-close-quote]").forEach(button=>button.addEventListener("click",closeQuote));
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeQuote();});
+const quoteForm=document.querySelector("#quote-form");
+if(quoteForm)quoteForm.addEventListener("submit",event=>{event.preventDefault();if(quoteStatus)quoteStatus.textContent="Bedankt! Het offerteformulier is klaar voor koppeling. Verzending wordt geactiveerd zodra de backend is ingericht.";});
