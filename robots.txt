@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://daanbruyenne.github.io/bruyenneproductions/sitemap.xml
