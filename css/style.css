@@ -129,3 +129,31 @@ a { color: inherit; text-decoration: none; }
   .site-footer { flex-direction: column; align-items: flex-start; gap: 12px; }
 }
 .contact-coming-soon { display: inline-block; margin-top: 25px; padding: 15px 0; border-bottom: 1px solid var(--yellow); color: #d0d6de; font-size: 13px; }
+
+
+/* Contact, social links and newsletter */
+.contact-actions { display: flex; flex-wrap: wrap; gap: 34px; }
+.contact-details { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 26px; color: #aeb8c5; font-size: 11px; }
+.contact-details a:hover, .footer-socials a:hover { color: var(--yellow); }
+.newsletter { display: grid; grid-template-columns: 1fr 1fr; gap: 8vw; align-items: center; padding-top: 110px; padding-bottom: 115px; }
+.newsletter-copy h2 { margin: 30px 0 20px; font: 600 clamp(38px, 4.5vw, 60px)/1.08 var(--font-display); letter-spacing: -.06em; }
+.newsletter-copy h2 span { color: #8a929c; }
+.newsletter-copy > p:last-child { max-width: 390px; color: var(--muted); font-size: 13px; line-height: 1.9; }
+.newsletter-form { padding-top: 22px; }
+.newsletter-form > label:first-child { display: block; margin-bottom: 12px; color: var(--ink); font-size: 11px; font-weight: 700; }
+.newsletter-input-row { display: flex; border-bottom: 1px solid var(--navy); }
+.newsletter-input-row input { min-width: 0; flex: 1; padding: 16px 8px 16px 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: 13px var(--font-body); }
+.newsletter-input-row button { padding: 0 0 0 18px; border: 0; background: transparent; color: var(--ink); font: 700 11px var(--font-body); cursor: pointer; white-space: nowrap; }
+.newsletter-input-row button span { margin-left: 12px; color: #a17d0e; font-size: 16px; }
+.newsletter-consent { display: flex; align-items: flex-start; gap: 9px; margin-top: 18px; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.newsletter-consent input { margin: 2px 0 0; accent-color: var(--navy); }
+.newsletter-status { min-height: 18px; margin-top: 14px; color: #788493; font-size: 10px; line-height: 1.6; }
+.footer-socials { display: flex; flex-wrap: wrap; gap: 22px; }
+.footer-socials a { transition: color .2s; }
+@media (max-width: 800px) {
+  .newsletter { grid-template-columns: 1fr; gap: 28px; padding-top: 85px; padding-bottom: 90px; }
+  .newsletter-form { padding-top: 0; }
+  .contact-actions { gap: 25px; }
+  .contact-details { flex-direction: column; gap: 10px; }
+  .footer-socials { width: 100%; gap: 18px; }
+}
