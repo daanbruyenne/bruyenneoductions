@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=5">
   <script src="js/main.js" defer></script>
 </head>
 <body>
@@ -26,7 +26,8 @@
       <a href="#about">Over ons</a>
       <a href="#work">Wat we doen</a>
       <a href="#departments">Onze afdelingen</a>
-      <a class="nav-cta" href="#contact">Contact <span aria-hidden="true">↗</span></a>
+      <a href="#newsletter">Nieuwsbrief</a>
+      <a class="nav-cta" href="#contact">Klant worden <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
 
@@ -110,15 +111,43 @@
       <div class="contact-inner">
         <p class="eyebrow"><span></span> LET'S CREATE SOMETHING</p>
         <h2>Een idee in<br>gedachten?</h2>
-        <p>Een samenwerking, een project of gewoon benieuwd naar wat we doen? We horen graag van je.</p>
-        <p class="contact-coming-soon">Contactgegevens volgen binnenkort.</p>
+        <p>Wil je klant worden, samenwerken of een creatief project met ons bespreken? Vertel ons wat je in gedachten hebt. We bekijken graag wat we voor elkaar kunnen betekenen.</p>
+        <div class="contact-actions">
+          <a class="contact-link" href="mailto:bruyenneproductions@gmail.com">Mail ons <span>↗</span></a>
+          <a class="contact-link" href="tel:+32468059176">Bel ons <span>↗</span></a>
+        </div>
+        <div class="contact-details">
+          <a href="mailto:bruyenneproductions@gmail.com">bruyenneproductions@gmail.com</a>
+          <a href="tel:+32468059176">+32 468 05 91 76</a>
+        </div>
         <span class="contact-stamp">BRUYENNE<br>PRODUCTIONS</span>
       </div>
+    </section>
+
+    <section class="newsletter section-wrap" id="newsletter">
+      <div class="newsletter-copy">
+        <p class="section-kicker">BLijf OP DE HOOGTE</p>
+        <h2>Nieuws uit<br><span>onze creatieve wereld.</span></h2>
+        <p>Nieuwe projecten, producties en updates van Bruyenne Productions. Af en toe rechtstreeks in je mailbox.</p>
+      </div>
+      <form class="newsletter-form" id="newsletter-form" data-newsletter-form>
+        <label for="newsletter-email">E-mailadres</label>
+        <div class="newsletter-input-row">
+          <input id="newsletter-email" name="email" type="email" placeholder="jouw@email.be" autocomplete="email" required>
+          <button type="submit">Inschrijven <span aria-hidden="true">↗</span></button>
+        </div>
+        <label class="newsletter-consent"><input type="checkbox" name="consent" required> <span>Ik geef toestemming om nieuwsbriefupdates van Bruyenne Productions te ontvangen.</span></label>
+        <p class="newsletter-status" id="newsletter-status" role="status" aria-live="polite">De nieuwsbriefinschrijving wordt binnenkort geactiveerd.</p>
+      </form>
     </section>
   </main>
 
   <footer class="site-footer">
-    
+    <div class="footer-socials" aria-label="Sociale media">
+      <a href="https://www.instagram.com/bruyenneproductions/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+      <a href="https://www.tiktok.com/@bruyenne.productions" target="_blank" rel="noopener noreferrer">TikTok ↗</a>
+      <a href="https://www.youtube.com/@bruyenne_productions" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+    </div>
     <span>Independent Creative House</span>
     <span>© <span id="current-year">2026</span> Bruyenne Productions</span>
   </footer>
