@@ -45,7 +45,7 @@ This folder contains the central Google Apps Script backend source.
 
 ## Frontend connection
 
-When the deployed `/exec` URL is available, set the same endpoint in each frontend script. Submit as URL-encoded form data (not `application/json`) to avoid a CORS preflight. The website UI must not claim a request was received unless the chosen submission flow can confirm it. Test the actual browser behaviour against the deployed Apps Script web app before release.
+When the deployed `/exec` URL is available, add it once to `window.BPBackend.endpoint` in `js/backend.js`. All four public forms use this shared helper and send URL-encoded form data (not `application/json`) to avoid a CORS preflight. The current endpoint value is intentionally empty, so forms remain inactive until deployment. Verify that the browser can read the JSON response from the Apps Script web app; if the browser blocks the cross-origin response, change the submission approach and retest before enabling the forms. Never display a success message unless the backend confirms `ok: true`.
 
 ## Security
 
