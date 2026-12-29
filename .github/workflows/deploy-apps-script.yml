@@ -1,4 +1,4 @@
-name: Deploy Apps Script backend
+name: Sync Apps Script source
 
 on:
   workflow_dispatch:
