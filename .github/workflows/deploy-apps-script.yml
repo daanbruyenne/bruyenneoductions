@@ -1,10 +1,10 @@
-name: Sync Apps Script source
+name: Validate and sync Apps Script source
 
 on:
   workflow_dispatch:
 
 jobs:
-  deploy:
+  validate-and-sync:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -14,6 +14,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+
+      - name: Validate Apps Script JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in backend/apps-script/*.gs; do
+            echo "Checking $file"
+            node --check < "$file"
+          done
+          node -e "JSON.parse(require('fs').readFileSync('backend/apps-script/appsscript.json', 'utf8')); console.log('Manifest JSON is valid.')"
 
       - name: Install clasp
         run: npm install --global @google/clasp
@@ -26,7 +36,6 @@ jobs:
             echo "Missing CLASPRC_JSON repository secret."
             exit 1
           fi
-          mkdir -p "$HOME"
           printf '%s' "$CLASPRC_JSON" > "$HOME/.clasprc.json"
           chmod 600 "$HOME/.clasprc.json"
 
