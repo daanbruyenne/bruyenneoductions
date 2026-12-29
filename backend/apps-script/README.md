@@ -1,49 +1,55 @@
 # Bruyenne Productions — Apps Script backend
 
-This folder contains the Google Apps Script source for the central website backend.
+This folder contains the central Google Apps Script backend source.
 
-## Connected spreadsheet
+## Spreadsheet tabs
 
-The script is bound to the private spreadsheet configured in `Config.gs`. It uses these tabs:
+- `Aanvragen` — incoming website and department requests
+- `Nieuwsbrief` — newsletter subscriptions and unsubscribe status
+- `Instellingen` — basic configuration notes
+- `Logboek` — setup, request and mail status events
 
-- `Aanvragen` — incoming contact and department requests
-- `Nieuwsbrief` — newsletter subscriptions
-- `Instellingen` — basic backend settings
-- `Logboek` — setup and request events
+## Implemented in source
 
-## Current functionality
+- JSON and URL-encoded POST payload parsing (URL-encoded requests avoid a browser CORS preflight).
+- Request handling for Bruyenne Productions, BL-Studios, Stage Creations and Loopmans & Co.
+- Required-field and email validation, payload size limit, text length limits and spreadsheet formula-injection protection.
+- Script lock around writes and duplicate active newsletter checks.
+- Request storage and admin/customer email notifications.
+- Newsletter consent check, subscription storage, confirmation email and signed unsubscribe link.
+- Basic honeypot field (`website`) and a JSON health response.
+- Email delivery failures are logged separately so a stored request is not accidentally resubmitted.
 
-- Receives JSON POST requests for contact, BL-Studios, Stage Creations and Loopmans & Co.
-- Validates required name, email and message fields.
-- Stores requests in the central spreadsheet.
-- Sends an admin notification and a receipt email.
-- Stores newsletter signups when consent is explicitly supplied.
-- Exposes a simple GET health response.
+## Still required before public launch
 
-## Important limitations before going live
-
-- The website forms are not connected until the web-app URL is added to the frontend.
-- Newsletter unsubscribe handling and a full consent-management flow are not implemented yet. Do not publicly activate newsletter signup until these are completed.
-- The current honeypot is only basic spam mitigation; rate limiting and stronger abuse controls are still needed.
-- This starter implementation is not, by itself, a GDPR-compliance guarantee.
+- The website JavaScript forms are not connected to a deployed endpoint yet. Do not treat website submissions as live.
+- Apps Script has no strong built-in rate limiting in this implementation. The honeypot is only basic spam mitigation; add a stronger abuse-control layer before broad public promotion.
+- Confirm the admin mailbox and sender identity in the actual Google account.
+- Confirm privacy notice, retention period, lawful basis, consent wording and operational access controls with the organization. This code is not a GDPR-compliance guarantee.
 - Apps Script quotas and email limits apply.
-- Test with dummy data before accepting real visitor information.
+- Test with dummy records before accepting real visitor information.
 
-## One-time setup
+## One-time setup and deployment
 
 1. Open the bound Apps Script project: https://script.google.com/home/projects/1v814gVAwuvIonskmP4q2Z0WAgJRZtahk73qpP-DpszUyCJQsUgYztK3B/edit
-2. In Apps Script, open **Project Settings** and confirm the project is connected to the expected Google account.
-3. Run `setupBackend` once from the editor and approve the requested Google Sheets and email permissions.
-4. Confirm the four tabs and their header rows in the spreadsheet.
-5. Deploy the project as a **Web app**, executing as the project owner. The access setting must allow public website visitors to submit forms. Copy the resulting `/exec` URL.
-6. In the Google Apps Script user settings, enable the Apps Script API if it is not already enabled: https://script.google.com/home/usersettings
-7. Authenticate clasp with the same Google account that owns the script. On a trusted local computer, install clasp and run `clasp login`; this creates a local `.clasprc.json` credential file.
-8. Add the complete contents of that local file as a GitHub Actions repository secret named `CLASPRC_JSON`. Do not commit it, put it in a source file, or paste it into chat.
-9. Run **Actions → Validate and sync Apps Script source → Run workflow**. The workflow checks JavaScript syntax and pushes the source with clasp.
-10. If source changes are pushed after the first deployment, update the existing deployment to use the latest code version in Apps Script. A source push does not automatically create a new web-app deployment version.
+2. Confirm that the project is owned by the intended Google account.
+3. Run `setupBackend` once from the Apps Script editor and approve the requested Sheets, Properties and email permissions. This creates a private unsubscribe-signing secret in Script Properties.
+4. Confirm the four spreadsheet tabs and header rows.
+5. Deploy as a **Web app**, executing as the project owner. Public access is required for visitors to submit the public website forms. Copy the resulting `/exec` URL and keep it available for frontend configuration.
+6. Enable the Apps Script API: https://script.google.com/home/usersettings
+7. On a trusted computer, authenticate clasp with the same Google account that owns the script. Keep the local `.clasprc.json` private.
+8. Add the complete contents of `.clasprc.json` as a GitHub Actions repository secret named `CLASPRC_JSON`. Never commit it or paste it into chat.
+9. Run **Actions → Validate and sync Apps Script source → Run workflow**. The workflow syntax-checks the Apps Script files and pushes them with clasp.
+10. After a source push, update the existing web-app deployment to use the latest code version in Apps Script. A source push does not automatically publish a new web-app version.
+11. Test the health URL and submit dummy requests from each form before enabling the live frontend.
+
+## Frontend connection
+
+When the deployed `/exec` URL is available, set the same endpoint in each frontend script. Submit as URL-encoded form data (not `application/json`) to avoid a CORS preflight. The website UI must not claim a request was received unless the chosen submission flow can confirm it. Test the actual browser behaviour against the deployed Apps Script web app before release.
 
 ## Security
 
-- `.clasp.json` contains only the Apps Script project ID, not an OAuth credential.
-- `.clasprc.json` contains sensitive OAuth credentials. Keep it private and store it only in the local credential store / GitHub Actions secret.
-- Never send the credential file or its contents to anyone.
+- `.clasp.json` contains the Apps Script project ID only.
+- `.clasprc.json` contains sensitive OAuth credentials.
+- The unsubscribe token is HMAC-signed with a random secret stored in Apps Script Script Properties; it is not stored in the public repository.
+- Do not commit credentials, secrets, visitor data or production exports.
