@@ -1,10 +1,10 @@
 function cleanText_(value, maxLength) {
-  return String(value == null ? '' : value).replace(/\\u0000/g, '').trim().slice(0, maxLength || 4000);
+  return String(value == null ? '' : value).replace(/\u0000/g, '').trim().slice(0, maxLength || 4000);
 }
 
 function cleanEmail_(value) {
   const email = cleanText_(value, 254).toLowerCase();
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw new Error('Vul een geldig e-mailadres in.');
   }
   return email;
