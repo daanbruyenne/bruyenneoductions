@@ -113,7 +113,7 @@ function handleUnsubscribe_(params) {
 
 function safeCell_(value) {
   const text = String(value == null ? '' : value);
-  return /^[=+@\\-]/.test(text) ? "'" + text : text;
+  return /^[=+@-]/.test(text) ? "'" + text : text;
 }
 
 function jsonResponse_(data) {
