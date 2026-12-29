@@ -9,4 +9,10 @@ document.querySelectorAll("[data-open-quote]").forEach(button=>button.addEventLi
 document.querySelectorAll("[data-close-quote]").forEach(button=>button.addEventListener("click",closeQuote));
 document.addEventListener("keydown",event=>{if(event.key==="Escape")closeQuote();});
 const quoteForm=document.querySelector("#quote-form");
-if(quoteForm)quoteForm.addEventListener("submit",event=>{event.preventDefault();if(quoteStatus)quoteStatus.textContent="Bedankt! Het offerteformulier is klaar voor koppeling. Verzending wordt geactiveerd zodra de backend is ingericht.";});
+if(quoteForm)quoteForm.addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(quoteStatus)quoteStatus.textContent="Je aanvraag wordt verwerkt…";
+  const result=await window.BPBackend.submitForm(quoteForm,"bl-studios");
+  if(result.ok){quoteForm.reset();if(quoteStatus)quoteStatus.textContent="Bedankt! Je aanvraag is ontvangen. We nemen contact met je op.";}
+  else if(quoteStatus)quoteStatus.textContent=result.message;
+});
