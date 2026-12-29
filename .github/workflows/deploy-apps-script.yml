@@ -23,6 +23,10 @@ jobs:
             echo "Checking $file"
             node --check < "$file"
           done
+          for file in js/*.js; do
+            echo "Checking $file"
+            node --check "$file"
+          done
           node -e "JSON.parse(require('fs').readFileSync('backend/apps-script/appsscript.json', 'utf8')); console.log('Manifest JSON is valid.')"
 
       - name: Install clasp
