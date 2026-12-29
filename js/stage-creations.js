@@ -8,4 +8,11 @@ document.querySelectorAll("[data-formula]").forEach(button=>button.addEventListe
 document.querySelectorAll("[data-open-form]").forEach(button=>button.addEventListener("click",()=>openForm("")));
 document.querySelectorAll("[data-close-form]").forEach(button=>button.addEventListener("click",closeForm));
 document.addEventListener("keydown",event=>{if(event.key==="Escape")closeForm();});
-const form=document.querySelector("#sc-form");if(form)form.addEventListener("submit",event=>{event.preventDefault();if(status)status.textContent="Bedankt! Het formulier is klaar voor koppeling. Er worden momenteel nog geen gegevens verzonden.";});
+const form=document.querySelector("#sc-form");
+if(form)form.addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(status)status.textContent="Je aanvraag wordt verwerkt…";
+  const result=await window.BPBackend.submitForm(form,"stage-creations");
+  if(result.ok){form.reset();if(status)status.textContent="Bedankt! Je aanvraag is ontvangen. We nemen contact met je op.";}
+  else if(status)status.textContent=result.message;
+});
