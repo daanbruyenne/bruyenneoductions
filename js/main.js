@@ -21,42 +21,19 @@ if (menuToggle && primaryNav) {
 const year = document.querySelector("#current-year");
 if (year) year.textContent = new Date().getFullYear();
 
-// Connect a newsletter service later by setting this to its secure signup endpoint.
-// Until then, the form does not collect or transmit visitor data.
-const NEWSLETTER_ENDPOINT = "";
 const newsletterForm = document.querySelector("#newsletter-form");
 const newsletterStatus = document.querySelector("#newsletter-status");
 
 if (newsletterForm && newsletterStatus) {
   newsletterForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-
-    if (!NEWSLETTER_ENDPOINT) {
-      newsletterStatus.textContent = "Inschrijven kan binnenkort. De nieuwsbrief wordt momenteel voorbereid.";
-      return;
-    }
-
-    const formData = new FormData(newsletterForm);
-    const email = String(formData.get("email") || "").trim();
-    const consent = formData.get("consent") === "on";
-
-    if (!email || !consent) {
-      newsletterStatus.textContent = "Vul je e-mailadres in en geef toestemming om je in te schrijven.";
-      return;
-    }
-
     newsletterStatus.textContent = "Je inschrijving wordt verwerkt…";
-    try {
-      const response = await fetch(NEWSLETTER_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, consent })
-      });
-      if (!response.ok) throw new Error("Newsletter signup failed");
+    const result = await window.BPBackend.submitForm(newsletterForm, "newsletter");
+    if (result.ok) {
       newsletterForm.reset();
-      newsletterStatus.textContent = "Bedankt! Je bent ingeschreven.";
-    } catch {
-      newsletterStatus.textContent = "Inschrijven lukte niet. Probeer het later opnieuw.";
+      newsletterStatus.textContent = "Bedankt! Je inschrijving is ontvangen. Controleer je mailbox voor de bevestiging.";
+    } else {
+      newsletterStatus.textContent = result.message;
     }
   });
 }
