@@ -2,10 +2,7 @@ function doPost(e) {
   try {
     const data = parsePayload_(e);
     const type = cleanText_(data.type, 40).toLowerCase();
-
-    // Honeypot: silently accept bot submissions without storing or emailing them.
     if (cleanText_(data.website, 200)) return jsonResponse_({ ok: true });
-
     if (type === 'newsletter') return handleNewsletter_(data);
     if (['contact', 'bl-studios', 'stage-creations', 'loopmans-co'].indexOf(type) !== -1) {
       return handleRequest_(type, data);
@@ -18,10 +15,8 @@ function doPost(e) {
 }
 
 function doGet(e) {
-  const action = e && e.parameter ? cleanText_(e.parameter.action, 40) : '';
-  if (action === 'health') {
-    return jsonResponse_({ service: 'Bruyenne Productions backend', status: 'online', version: BP_CONFIG.VERSION });
-  }
+  const params = e && e.parameter ? e.parameter : {};
+  if (cleanText_(params.action, 40) === 'unsubscribe') return handleUnsubscribe_(params);
   return jsonResponse_({ service: 'Bruyenne Productions backend', status: 'online', version: BP_CONFIG.VERSION });
 }
 
@@ -30,24 +25,19 @@ function handleRequest_(type, data) {
   const email = cleanEmail_(data.email);
   const message = cleanText_(data.message || data.project || data.projectIdea, 4000);
   if (!name || !message) throw new Error('Naam en bericht zijn verplicht.');
-
   const departments = {
-    'contact': 'Bruyenne Productions',
+    contact: 'Bruyenne Productions',
     'bl-studios': 'BL-Studios',
     'stage-creations': 'Stage Creations',
     'loopmans-co': 'Loopmans & Co'
   };
   const request = {
-    department: departments[type],
-    name: name,
+    department: departments[type], name: name,
     organization: cleanText_(data.company || data.organization || data.school, 200),
-    email: email,
-    phone: cleanText_(data.phone, 60),
+    email: email, phone: cleanText_(data.phone, 60),
     service: cleanText_(data.package || data.formula || data.interest || data.service, 200),
-    message: message,
-    budget: cleanText_(data.budget, 100)
+    message: message, budget: cleanText_(data.budget, 100)
   };
-
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -55,15 +45,10 @@ function handleRequest_(type, data) {
     if (!sheet) throw new Error('Database niet ingesteld. Voer eerst setupBackend uit.');
     sheet.appendRow([
       new Date(), safeCell_(request.department), safeCell_(request.name), safeCell_(request.organization),
-      safeCell_(request.email), safeCell_(request.phone), safeCell_(request.service), safeCell_(request.message),
-      safeCell_(request.budget), 'Nieuw', type
+      safeCell_(request.email), safeCell_(request.phone), safeCell_(request.service),
+      safeCell_(request.message), safeCell_(request.budget), 'Nieuw', type
     ]);
-  } finally {
-    lock.releaseLock();
-  }
-
-  // The request is already safely stored. Email failure must not make the visitor
-  // resubmit and create duplicate requests.
+  } finally { lock.releaseLock(); }
   try {
     sendRequestEmails_(request);
     logEvent_('REQUEST', 'OK', type + ' — ' + email);
@@ -78,7 +63,6 @@ function handleNewsletter_(data) {
   if (data.consent !== true && String(data.consent).toLowerCase() !== 'true' && String(data.consent) !== 'on') {
     throw new Error('Toestemming voor de nieuwsbrief ontbreekt.');
   }
-
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   let alreadyActive = false;
@@ -88,24 +72,43 @@ function handleNewsletter_(data) {
     const values = sheet.getDataRange().getValues();
     for (let i = 1; i < values.length; i++) {
       if (String(values[i][1]).trim().toLowerCase() === email && String(values[i][3]) === 'Actief') {
-        alreadyActive = true;
-        break;
+        alreadyActive = true; break;
       }
     }
     if (!alreadyActive) sheet.appendRow([new Date(), safeCell_(email), 'Ja', 'Actief', '']);
-  } finally {
-    lock.releaseLock();
-  }
-
+  } finally { lock.releaseLock(); }
   if (!alreadyActive) {
     try {
       sendNewsletterConfirmation_(email);
       logEvent_('NEWSLETTER', 'OK', email);
-    } catch (mailError) {
-      logEvent_('NEWSLETTER', 'STORED_EMAIL_ERROR', mailError.message);
-    }
+    } catch (mailError) { logEvent_('NEWSLETTER', 'STORED_EMAIL_ERROR', mailError.message); }
   }
   return jsonResponse_({ ok: true, message: alreadyActive ? 'Dit e-mailadres is al ingeschreven.' : 'Inschrijving ontvangen.' });
+}
+
+function makeUnsubscribeToken_(email) {
+  const secret = PropertiesService.getScriptProperties().getProperty('BP_UNSUBSCRIBE_SECRET');
+  if (!secret) throw new Error('Uitschrijffunctie is nog niet ingesteld.');
+  const bytes = Utilities.computeHmacSha256Signature(email.toLowerCase(), secret);
+  return Utilities.base64EncodeWebSafe(bytes).replace(/=+$/, '');
+}
+
+function handleUnsubscribe_(params) {
+  const email = cleanEmail_(params.email);
+  const supplied = cleanText_(params.token, 200);
+  if (!supplied || supplied !== makeUnsubscribeToken_(email)) {
+    return HtmlService.createHtmlOutput('Deze uitschrijflink is ongeldig of verlopen.');
+  }
+  const sheet = getDatabase_().getSheetByName(BP_CONFIG.SHEETS.NEWSLETTER);
+  if (!sheet) return HtmlService.createHtmlOutput('De nieuwsbriefadministratie is momenteel niet beschikbaar.');
+  const values = sheet.getDataRange().getValues();
+  for (let i = values.length - 1; i >= 1; i--) {
+    if (String(values[i][1]).trim().toLowerCase() === email && String(values[i][3]) === 'Actief') {
+      sheet.getRange(i + 1, 4, 1, 2).setValues([['Uitgeschreven', new Date()]]);
+    }
+  }
+  logEvent_('NEWSLETTER', 'UNSUBSCRIBED', email);
+  return HtmlService.createHtmlOutput('<main style="font:16px Arial,sans-serif;max-width:560px;margin:12vh auto;padding:24px"><h1>Je bent uitgeschreven</h1><p>Je ontvangt geen nieuwsbriefupdates meer van Bruyenne Productions.</p></main>');
 }
 
 function safeCell_(value) {
