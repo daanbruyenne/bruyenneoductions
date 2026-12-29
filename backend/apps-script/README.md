@@ -20,8 +20,7 @@ Request forms use `name`, `email`, and `message` (or `project` / `projectIdea`).
 Newsletter requests require `email` and `consent: true`. A hidden `website` field is used as a basic honeypot.
 
 ## Deployment automation
-The GitHub Actions workflow is manual-only until the repository secrets are configured. Add:
+The GitHub Actions workflow is manual-only until the repository secret is configured. It syncs source files to Apps Script; the first web-app deployment is still created and authorized in the Apps Script editor. Add:
 - `CLASPRC_JSON`: the contents of the local clasp credentials file
-- `CLASP_SCRIPT_ID`: the Apps Script project ID
 
 Never commit OAuth credentials or deployment tokens. Apps Script quotas apply. This initial version is a starter backend and is not, by itself, a GDPR compliance guarantee or a substitute for a proper unsubscribe workflow.
