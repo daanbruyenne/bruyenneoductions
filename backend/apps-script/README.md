@@ -16,14 +16,14 @@ This folder contains the central Google Apps Script backend source.
 - Required-field and email validation, payload size limit, text length limits and spreadsheet formula-injection protection.
 - Script lock around writes and duplicate active newsletter checks.
 - Request storage and admin/customer email notifications.
-- Newsletter consent check, subscription storage, confirmation email and signed unsubscribe link.
-- Basic honeypot field (`website`) and a JSON health response.
+- Newsletter consent check, subscription storage, confirmation email and signed unsubscribe link. This is currently single opt-in (not confirmed/double opt-in).
+- Basic honeypot field (`website`), best-effort per-email throttling and a JSON health response.
 - Email delivery failures are logged separately so a stored request is not accidentally resubmitted.
 
 ## Still required before public launch
 
-- The website JavaScript forms are not connected to a deployed endpoint yet. Do not treat website submissions as live.
-- Apps Script has no strong built-in rate limiting in this implementation. The honeypot is only basic spam mitigation; add a stronger abuse-control layer before broad public promotion.
+- The website JavaScript forms are not connected to a deployed endpoint yet. Do not treat website submissions as live. The endpoint must be configured after deployment.
+- Abuse controls are still limited: throttling is per email address and can be bypassed with changing addresses. The honeypot is basic mitigation; add CAPTCHA or an edge/WAF layer before broad public promotion.
 - Confirm the admin mailbox and sender identity in the actual Google account.
 - Confirm privacy notice, retention period, lawful basis, consent wording and operational access controls with the organization. This code is not a GDPR-compliance guarantee.
 - Apps Script quotas and email limits apply.
