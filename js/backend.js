@@ -1,0 +1,38 @@
+/* Central endpoint for every public website form.
+ * Leave empty until the Apps Script Web App has been deployed and tested.
+ * Add the exact /exec URL here once deployment is complete.
+ */
+window.BPBackend = {
+  endpoint: "",
+  async submitForm(form, type) {
+    if (!this.endpoint) {
+      return {
+        ok: false,
+        message: "Dit formulier is nog niet actief. Neem voorlopig rechtstreeks contact op via bruyenneproductions@gmail.com."
+      };
+    }
+
+    const values = new FormData(form);
+    values.set("type", type);
+    const body = new URLSearchParams();
+    for (const [key, value] of values.entries()) body.append(key, String(value));
+
+    try {
+      const response = await fetch(this.endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+        body: body.toString()
+      });
+      const result = await response.json();
+      if (!response.ok || !result || result.ok !== true) {
+        throw new Error("De backend heeft de aanvraag niet bevestigd.");
+      }
+      return { ok: true };
+    } catch (error) {
+      return {
+        ok: false,
+        message: "We konden de verzending niet bevestigen. Probeer het niet meteen opnieuw; mail ons via bruyenneproductions@gmail.com zodat we dubbele aanvragen vermijden."
+      };
+    }
+  }
+};
