@@ -1,0 +1,32 @@
+name: Validate backend source
+
+on:
+  push:
+    paths:
+      - "backend/apps-script/**"
+      - ".github/workflows/validate-backend.yml"
+  pull_request:
+    paths:
+      - "backend/apps-script/**"
+      - ".github/workflows/validate-backend.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check Apps Script JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in backend/apps-script/*.gs; do
+            echo "Checking $file"
+            node --check < "$file"
+          done
+      - name: Check Apps Script manifest
+        run: node -e "JSON.parse(require('fs').readFileSync('backend/apps-script/appsscript.json', 'utf8')); console.log('Manifest JSON is valid.')"
