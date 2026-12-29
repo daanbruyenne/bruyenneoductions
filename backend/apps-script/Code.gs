@@ -15,14 +15,20 @@ function doPost(e) {
 }
 
 function doGet(e) {
-  const params = e && e.parameter ? e.parameter : {};
-  if (cleanText_(params.action, 40) === 'unsubscribe') return handleUnsubscribe_(params);
-  return jsonResponse_({ service: 'Bruyenne Productions backend', status: 'online', version: BP_CONFIG.VERSION });
+  try {
+    const params = e && e.parameter ? e.parameter : {};
+    if (cleanText_(params.action, 40) === 'unsubscribe') return handleUnsubscribe_(params);
+    return jsonResponse_({ service: 'Bruyenne Productions backend', status: 'online', version: BP_CONFIG.VERSION });
+  } catch (err) {
+    logEvent_('GET', 'ERROR', err && err.message ? err.message : 'Onbekende fout');
+    return HtmlService.createHtmlOutput('Deze aanvraag kon niet verwerkt worden. Controleer de link of probeer later opnieuw.');
+  }
 }
 
 function handleRequest_(type, data) {
   const name = cleanText_(data.name, 160);
   const email = cleanEmail_(data.email);
+  enforceRateLimit_('request', email, 5, 3600);
   const message = cleanText_(data.message || data.project || data.projectIdea, 4000);
   if (!name || !message) throw new Error('Naam en bericht zijn verplicht.');
   const departments = {
@@ -60,6 +66,7 @@ function handleRequest_(type, data) {
 
 function handleNewsletter_(data) {
   const email = cleanEmail_(data.email);
+  enforceRateLimit_('newsletter', email, 2, 3600);
   if (data.consent !== true && String(data.consent).toLowerCase() !== 'true' && String(data.consent) !== 'on') {
     throw new Error('Toestemming voor de nieuwsbrief ontbreekt.');
   }
@@ -86,6 +93,27 @@ function handleNewsletter_(data) {
   return jsonResponse_({ ok: true, message: alreadyActive ? 'Dit e-mailadres is al ingeschreven.' : 'Inschrijving ontvangen.' });
 }
 
+function enforceRateLimit_(scope, identifier, limit, windowSeconds) {
+  // Best-effort per-email throttling. Apps Script web apps do not expose a
+  // dependable visitor IP here, so this is not a replacement for CAPTCHA/WAF.
+  const digest = Utilities.computeDigest(
+    Utilities.DigestAlgorithm.SHA_256,
+    String(identifier).toLowerCase(),
+    Utilities.Charset.UTF_8
+  );
+  const key = 'BP_RATE_' + scope + '_' + Utilities.base64EncodeWebSafe(digest).replace(/=+$/, '');
+  const cache = CacheService.getScriptCache();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(5000);
+  try {
+    const count = Number(cache.get(key) || 0);
+    if (count >= limit) throw new Error('Je hebt kort na elkaar te veel aanvragen verstuurd. Probeer het later opnieuw.');
+    cache.put(key, String(count + 1), windowSeconds);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function makeUnsubscribeToken_(email) {
   const secret = PropertiesService.getScriptProperties().getProperty('BP_UNSUBSCRIBE_SECRET');
   if (!secret) throw new Error('Uitschrijffunctie is nog niet ingesteld.');
@@ -94,7 +122,9 @@ function makeUnsubscribeToken_(email) {
 }
 
 function handleUnsubscribe_(params) {
-  const email = cleanEmail_(params.email);
+  let email;
+  try { email = cleanEmail_(params.email); }
+  catch (err) { return HtmlService.createHtmlOutput('Deze uitschrijflink is ongeldig.'); }
   const supplied = cleanText_(params.token, 200);
   if (!supplied || supplied !== makeUnsubscribeToken_(email)) {
     return HtmlService.createHtmlOutput('Deze uitschrijflink is ongeldig of verlopen.');
