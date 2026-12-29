@@ -11,10 +11,14 @@ function setupBackend() {
 
   const settings = ss.getSheetByName(BP_CONFIG.SHEETS.SETTINGS);
   if (settings.getLastRow() === 1) {
-    settings.appendRow(['Backendversie', '1.0.0']);
+    settings.appendRow(['Backendversie', BP_CONFIG.VERSION]);
     settings.appendRow(['Admin e-mail', BP_CONFIG.ADMIN_EMAIL]);
   }
-  logEvent_('SETUP', 'OK', 'Backendtabbladen gecontroleerd of aangemaakt.');
+  const properties = PropertiesService.getScriptProperties();
+  if (!properties.getProperty('BP_UNSUBSCRIBE_SECRET')) {
+    properties.setProperty('BP_UNSUBSCRIBE_SECRET', Utilities.getUuid() + Utilities.getUuid());
+  }
+  logEvent_('SETUP', 'OK', 'Backendtabbladen gecontroleerd; uitschrijfsleutel aanwezig.');
   return 'Backend is klaar voor de eerste test.';
 }
 
