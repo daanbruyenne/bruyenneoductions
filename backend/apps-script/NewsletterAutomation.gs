@@ -6,7 +6,7 @@
 const BP_NEWSLETTER_AUTOMATION = Object.freeze({
   DRAFT_SHEET: 'Nieuwsbrieven',
   HEADERS: ['Aangemaakt op', 'Updates', 'Nieuwsbrief', 'Status', 'Verzonden op', 'Goedkeuren'],
-  MODEL: 'gemini-2.5-flash'
+  MODEL: 'gemini-3.5-flash-lite'
 });
 
 function setupNewsletterAutomation() {
