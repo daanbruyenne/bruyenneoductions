@@ -1,0 +1,11 @@
+{
+  "name": "THE OFFICE — Bruyenne Productions",
+  "short_name": "THE OFFICE",
+  "description": "Bruyenne Productions digital headquarters",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101923",
+  "theme_color": "#101923",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
