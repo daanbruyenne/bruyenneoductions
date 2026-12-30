@@ -14,7 +14,7 @@ const BP_CONFIG = Object.freeze({
     'Telefoon', 'Dienst / formule', 'Bericht', 'Budget', 'Status', 'Bron'
   ],
   NEWSLETTER_HEADERS: [
-    'Ingeschreven op', 'E-mail', 'Toestemming', 'Status', 'Uitgeschreven op'
+    'Ingeschreven op', 'E-mail', 'Toestemming', 'Status', 'Uitgeschreven op', 'Bevestigd op'
   ],
   LOG_HEADERS: ['Tijdstip', 'Type', 'Resultaat', 'Details']
 });
