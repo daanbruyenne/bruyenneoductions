@@ -72,7 +72,7 @@
         if(!ok){status('loginStatus','De beheerdercode klopt niet.','error');return;}
         adminKey=key;$('loginPanel').classList.add('hidden');$('workspace').classList.remove('hidden');loadDrafts();
       }).withFailureHandler(function(err){busy('loginBtn',false,'Open nieuwsbriefbeheer');status('loginStatus',err.message||'Aanmelden mislukt.','error');})
-        .verifyBPNewsletterAdmin_(key);
+        .adminAuthenticateNewsletter(key);
     }
     function generate(){
       const updates=$('updates').value.trim();if(!updates){status('generateStatus','Vul eerst de kwartaalupdates in.','error');return;}
