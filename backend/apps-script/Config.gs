@@ -1,5 +1,5 @@
 const BP_CONFIG = Object.freeze({
-  VERSION: '1.1.0',
+  VERSION: '1.2.0',
   SPREADSHEET_ID: '17CJB_WlM68bo7-YU4kPbvz_VkoYC6Bm1veXrtvr3-QM',
   ADMIN_EMAIL: 'bruyenneproductions@gmail.com',
   SHEETS: {
