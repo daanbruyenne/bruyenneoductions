@@ -18,12 +18,12 @@ window.BPBackend = {
     if (submitButton) submitButton.disabled = true;
     form.setAttribute("aria-busy", "true");
 
-    const values = new FormData(form);
-    values.set("type", type);
-    const body = new URLSearchParams();
-    for (const [key, value] of values.entries()) body.append(key, String(value));
-
     try {
+      const values = new FormData(form);
+      values.set("type", type);
+      const body = new URLSearchParams();
+      for (const [key, value] of values.entries()) body.append(key, String(value));
+
       const response = await fetch(this.endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
