@@ -11,6 +11,13 @@ window.BPBackend = {
       };
     }
 
+    const submitButton = form.querySelector('button[type="submit"], input[type="submit"]');
+    if (submitButton && submitButton.disabled) {
+      return { ok: false, message: "Je aanvraag wordt al verwerkt." };
+    }
+    if (submitButton) submitButton.disabled = true;
+    form.setAttribute("aria-busy", "true");
+
     const values = new FormData(form);
     values.set("type", type);
     const body = new URLSearchParams();
@@ -32,6 +39,9 @@ window.BPBackend = {
         ok: false,
         message: "We konden de verzending niet bevestigen. Probeer het niet meteen opnieuw; mail ons via bruyenneproductions@gmail.com zodat we dubbele aanvragen vermijden."
       };
+    } finally {
+      if (submitButton) submitButton.disabled = false;
+      form.removeAttribute("aria-busy");
     }
   }
 };
