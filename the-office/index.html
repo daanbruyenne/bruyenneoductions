@@ -8,98 +8,116 @@
 <style>
 :root{--bg:#111a1d;--surface:#182427;--surface2:#202f31;--line:#304346;--text:#e9e7d8;--muted:#94a29a;--accent:#d9bd7a;--green:#a8c99a}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:13px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-button{font:inherit;color:inherit;cursor:pointer}.shell{min-height:100vh;display:block}.sidebar{height:66px;padding:0 clamp(18px,4vw,64px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #263638;background:#121d20}.brand{font-weight:800;font-size:17px;letter-spacing:2.5px;line-height:1}.brand small{display:block;color:var(--muted);font-size:8px;letter-spacing:2px;margin-top:3px}.nav{display:flex;gap:7px}.nav button{background:transparent;border:0;border-radius:6px;padding:9px 13px;color:#91a19a;font-size:12px}.nav button.active,.nav button:hover{background:#263638;color:var(--text)}.sidebottom{display:none}.main{width:100%;max-width:1700px;margin:0 auto;padding:clamp(18px,3vw,42px) clamp(16px,4vw,64px)}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}.kicker{color:var(--accent);font-size:9px;letter-spacing:2.5px;font-weight:700}.top h1{font-size:clamp(22px,3vw,30px);font-weight:550;margin:5px 0 0;letter-spacing:-.7px}.online{color:var(--green);font-size:10px;letter-spacing:1px;white-space:nowrap}.stats{display:flex;gap:25px;align-items:center;margin:0 0 17px;padding:0 0 14px;border-bottom:1px solid #263638}.stat{display:flex;align-items:baseline;gap:8px;background:transparent;border:0;box-shadow:none;padding:0}.stat span{color:var(--muted);font-size:9px;letter-spacing:1px}.stat strong{font-size:14px;font-weight:650;color:var(--text)}.columns{display:flex;flex-direction:column;gap:22px}.panel{background:transparent;border:0;box-shadow:none;padding:0;min-width:0}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}.panelhead h2{font-size:10px;letter-spacing:2px;font-weight:700;margin:0;color:#d9ded0}.micro{font-size:9px;color:#7f918a;letter-spacing:1px}.scene-wrap{background:#9eaa85;border:1px solid #536b5c;border-radius:3px;overflow:hidden;position:relative;box-shadow:0 22px 65px #0005}.scene{display:block;width:100%;height:auto;min-height:0;shape-rendering:crispEdges;image-rendering:pixelated}.scene .hotspot{cursor:pointer;outline:none;transform-box:fill-box;transform-origin:center bottom;transition:filter .15s}.scene .hotspot:hover,.scene .hotspot:focus{filter:drop-shadow(0 0 7px #fff3a8);transform:translateY(-3px)}.scene .glow{fill:#fff0a8;opacity:0;pointer-events:none}.scene .tiny-label{font:bold 10px "Courier New",monospace;fill:#253d3b;letter-spacing:1px}.scene-caption{display:flex;justify-content:space-between;gap:10px;background:#182427;padding:9px 12px;font-size:9px;color:#9eaaa2}.scene-caption b{color:var(--accent)}.team{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.employee{display:flex;align-items:center;gap:9px;text-align:left;background:#182427;border:1px solid #2b3b3e;border-radius:5px;padding:9px;min-width:0;transition:border-color .15s,background .15s}.employee:hover,.employee.selected{border-color:var(--accent);background:#202f31}.portrait{width:34px;height:34px;flex:none;display:grid;place-items:center;background:#d6c99c;border-radius:4px;color:#172a32;font-weight:750;font-size:10px}.personname{font-weight:650;font-size:11px;display:block}.role{font-size:9px;color:#8fa098;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.state{display:none}.detail{margin-top:10px;padding:11px 13px;background:#182427;border:1px solid #2b3b3e;border-radius:5px;min-height:58px}.detail strong{color:var(--accent);font-size:11px}.detail p{margin:4px 0 0;color:#aab7ae;font-size:10px}.feed{margin-top:20px;max-width:100%}.feeditem{padding:8px 0;border-top:1px solid #29383a;color:#aab7ae;font-size:10px}.feeditem b{color:var(--text)}.feeditem time{display:inline-block;color:#71847c;font-size:9px;margin-left:10px}.pixelbutton{background:var(--accent);color:#1c3035;border:0;padding:9px 12px;font-weight:700;font-size:10px;border-radius:3px}.footer{text-align:center;color:#65766f;font-size:8px;margin-top:26px;letter-spacing:1.5px}
-@media(min-width:1200px){.scene{max-height:calc(100vh - 250px);object-fit:contain}.scene-wrap{display:flex;justify-content:center}.scene{width:min(100%,1250px)}}
-@media(max-width:850px){.team{grid-template-columns:repeat(3,minmax(0,1fr))}.sidebar{padding:0 16px}.nav button{padding:8px}}
-@media(max-width:560px){.sidebar{height:auto;min-height:62px;align-items:flex-start;flex-direction:column;gap:10px;padding:12px 15px}.nav{width:100%;overflow:auto}.nav button{white-space:nowrap;padding:7px 10px}.main{padding:16px 12px}.top{align-items:flex-start}.online{font-size:9px}.stats{gap:13px;flex-wrap:wrap}.stat{gap:5px}.stat span{font-size:8px}.team{grid-template-columns:repeat(2,minmax(0,1fr))}.employee{gap:6px;padding:7px}.portrait{width:29px;height:29px}.scene-caption{font-size:8px}.scene-caption span:last-child{display:none}}</style>
+button{font:inherit;color:inherit;cursor:pointer}.shell{min-height:100vh;display:block}.sidebar{height:64px;padding:0 clamp(16px,3vw,48px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #263638;background:#121d20}.brand{font-weight:800;font-size:16px;letter-spacing:2.5px;line-height:1}.brand small{display:block;color:var(--muted);font-size:8px;letter-spacing:2px;margin-top:3px}.nav{display:flex;gap:6px}.nav button{background:transparent;border:0;border-radius:6px;padding:8px 12px;color:#91a19a;font-size:11px}.nav button.active,.nav button:hover{background:#263638;color:var(--text)}.sidebottom{display:none}.main{width:100%;max-width:1800px;margin:0 auto;padding:20px clamp(14px,2.4vw,36px)}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:12px}.kicker{color:var(--accent);font-size:8px;letter-spacing:2.5px;font-weight:700}.top h1{font-size:clamp(20px,2.3vw,27px);font-weight:550;margin:3px 0 0;letter-spacing:-.7px}.online{color:var(--green);font-size:9px;letter-spacing:1px;white-space:nowrap}.stats{display:flex;gap:22px;align-items:center;margin:0 0 12px;padding:0 0 10px;border-bottom:1px solid #263638}.stat{display:flex;align-items:baseline;gap:7px;background:transparent;border:0;box-shadow:none;padding:0}.stat span{color:var(--muted);font-size:8px;letter-spacing:1px}.stat strong{font-size:12px;font-weight:650;color:var(--text)}.columns{display:grid;grid-template-columns:minmax(0,1fr) 235px;gap:20px;align-items:start}.panel{background:transparent;border:0;box-shadow:none;padding:0;min-width:0}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}.panelhead h2{font-size:9px;letter-spacing:2px;font-weight:700;margin:0;color:#d9ded0}.micro{font-size:8px;color:#7f918a;letter-spacing:1px}.scene-wrap{background:#9da98b;border:1px solid #536b5c;border-radius:4px;overflow:hidden;position:relative;box-shadow:0 18px 55px #0005}.scene{display:block;width:100%;height:auto;shape-rendering:crispEdges;image-rendering:pixelated}.scene .hotspot{cursor:pointer;outline:none;transform-box:fill-box;transform-origin:center bottom;transition:filter .15s,transform .15s}.scene .hotspot:hover,.scene .hotspot:focus{filter:drop-shadow(0 0 8px #fff3a8);transform:translateY(-3px)}.scene .glow{fill:#fff0a8;opacity:0;pointer-events:none}.scene-caption{display:flex;justify-content:space-between;gap:10px;background:#182427;padding:8px 11px;font-size:8px;color:#9eaaa2}.scene-caption b{color:var(--accent)}.team{display:grid;grid-template-columns:1fr;gap:5px}.employee{display:flex;align-items:center;gap:8px;text-align:left;background:#182427;border:1px solid #2b3b3e;border-radius:4px;padding:7px;min-width:0;transition:border-color .15s,background .15s}.employee:hover,.employee.selected{border-color:var(--accent);background:#202f31}.portrait{width:30px;height:30px;flex:none;display:grid;place-items:center;background:#d6c99c;border-radius:3px;color:#172a32;font-weight:750;font-size:9px}.personname{font-weight:650;font-size:10px;display:block}.role{font-size:8px;color:#8fa098;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.state{display:none}.detail{margin-top:9px;padding:10px;background:#182427;border:1px solid #2b3b3e;border-radius:4px;min-height:60px}.detail strong{color:var(--accent);font-size:10px}.detail p{margin:4px 0 0;color:#aab7ae;font-size:9px}.feed{margin-top:15px}.feeditem{padding:7px 0;border-top:1px solid #29383a;color:#aab7ae;font-size:9px}.feeditem b{color:var(--text)}.feeditem time{display:block;color:#71847c;font-size:8px;margin-top:2px}.footer{text-align:center;color:#65766f;font-size:8px;margin-top:18px;letter-spacing:1.5px}
+@media(min-width:1450px){.main{padding-top:24px}.scene{max-height:calc(100vh - 220px);object-fit:contain}.scene-wrap{display:flex;justify-content:center}.scene{width:min(100%,1450px)}}
+@media(max-width:850px){.columns{grid-template-columns:1fr}.team{grid-template-columns:repeat(4,minmax(0,1fr))}.sidebar{padding:0 14px}.nav button{padding:7px 9px}}
+@media(max-width:560px){.sidebar{height:auto;min-height:60px;align-items:flex-start;flex-direction:column;gap:8px;padding:11px 13px}.nav{width:100%;overflow:auto}.nav button{white-space:nowrap;padding:7px 9px}.main{padding:14px 10px}.top{align-items:flex-start}.stats{gap:12px;flex-wrap:wrap}.stat{gap:5px}.stat span{font-size:7px}.team{grid-template-columns:repeat(2,minmax(0,1fr))}.employee{gap:6px;padding:6px}.portrait{width:27px;height:27px}.scene-caption{font-size:7px}.scene-caption span:last-child{display:none}}</style>
 </head>
 <body>
 <div class="shell">
-<aside class="sidebar"><div class="brand">THE OFFICE<small>BRUYENNE PRODUCTIONS</small></div><nav class="nav"><button class="active">▣ &nbsp; Office</button><button onclick="toast('De medewerkersruimte komt in een volgende update.')">▦ &nbsp; Employees</button><button onclick="toast('Het takenbord komt in een volgende update.')">▤ &nbsp; Tasks</button><button onclick="toast('De contentkalender komt in een volgende update.')">▦ &nbsp; Content</button></nav><div class="sidebottom">INTERNAL WORKSPACE<br>BUILD 0.2 · PIXEL OFFICE</div></aside>
+<aside class="sidebar"><div class="brand">THE OFFICE<small>BRUYENNE PRODUCTIONS</small></div><nav class="nav"><button class="active">▣ &nbsp; Office</button><button onclick="toast('De medewerkersruimte komt in een volgende update.')">▦ &nbsp; Employees</button><button onclick="toast('Het takenbord komt in een volgende update.')">▤ &nbsp; Tasks</button><button onclick="toast('De contentkalender komt in een volgende update.')">▦ &nbsp; Content</button></nav><div class="sidebottom">INTERNAL WORKSPACE<br>BUILD 0.3 · OFFICE WORLD</div></aside>
 <main class="main">
 <header class="top"><div><div class="kicker">BRUYENNE PRODUCTIONS · DIGITAL HQ</div><h1>Welcome to the office.</h1></div><div class="online">● &nbsp; OFFICE OPEN</div></header>
 <section class="stats"><div class="stat"><span>TEAM MEMBERS</span><strong>07</strong></div><div class="stat"><span>ACTIVE TASKS</span><strong>03</strong></div><div class="stat"><span>NEEDS YOUR APPROVAL</span><strong>02</strong></div></section>
 <div class="columns">
 <section class="panel"><div class="panelhead"><h2>FLOOR 01 — THE OFFICE</h2><span class="micro">LIVE OFFICE VIEW · 01</span></div>
 <div class="scene-wrap">
-<svg class="scene" viewBox="0 0 820 570" role="img" aria-label="Isometrisch pixelart kantoor met werkplekken, vergaderruimte en medewerkers">
+<svg class="scene" viewBox="0 0 1100 760" role="img" aria-label="Gedetailleerd isometrisch kantoor van Bruyenne Productions met zeven medewerkers">
 <defs>
-<pattern id="tiles" width="64" height="56" patternUnits="userSpaceOnUse"><path d="M32 0L64 28 32 56 0 28Z" fill="none" stroke="#8c9a78" stroke-width="2"/></pattern>
-<pattern id="wall" width="24" height="18" patternUnits="userSpaceOnUse"><path d="M0 0H24M0 9H24M12 0V9M0 9V18" stroke="#c6bd91" stroke-width="1"/></pattern>
+ <pattern id="floorboards" width="72" height="36" patternUnits="userSpaceOnUse"><path d="M0 0H72M0 18H72M36 0V18M18 18V36" stroke="#b48b5d" stroke-width="1" opacity=".42"/></pattern>
+ <pattern id="wallpaper" width="28" height="22" patternUnits="userSpaceOnUse"><path d="M0 0H28M0 11H28M14 0V11M0 11V22" stroke="#e2d5b4" stroke-width="1" opacity=".18"/></pattern>
+ <filter id="softshadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
 </defs>
-<!-- soft background and cast shadow -->
-<rect width="820" height="570" fill="#aab58d"/>
-<path d="M100 260L411 91 742 274 427 454Z" fill="#657b68" opacity=".35"/>
-<!-- floor base, true isometric diamond -->
-<path d="M90 254L410 78 754 269 430 455Z" fill="#d0c69a" stroke="#263f42" stroke-width="9"/>
-<path d="M90 254L430 455 430 489 90 286Z" fill="#657d68" stroke="#263f42" stroke-width="8"/>
-<path d="M430 455L754 269 754 303 430 489Z" fill="#425e58" stroke="#263f42" stroke-width="8"/>
-<path d="M90 254L410 78 754 269 430 455Z" fill="url(#tiles)"/>
-<!-- back wall -->
-<path d="M90 254L410 78 410 15 90 191Z" fill="#54736d" stroke="#263f42" stroke-width="8"/>
-<path d="M90 191L410 15 410 78 90 254Z" fill="url(#wall)" opacity=".4"/>
-<!-- right wall -->
-<path d="M410 78L754 269 754 205 410 15Z" fill="#385b59" stroke="#263f42" stroke-width="8"/>
-<path d="M410 15L754 205 754 269 410 78Z" fill="url(#wall)" opacity=".32"/>
+<rect width="1100" height="760" fill="#9da98b"/>
+<path d="M92 342L548 83 1011 344 550 622Z" fill="#4a6255" opacity=".35" filter="url(#softshadow)"/>
+<!-- floor and walls -->
+<path d="M70 324L550 52 1030 324 550 600Z" fill="#c69d6d" stroke="#273d3b" stroke-width="12"/>
+<path d="M70 324L550 600V660L70 385Z" fill="#6e523c" stroke="#273d3b" stroke-width="10"/>
+<path d="M550 600L1030 324V385L550 660Z" fill="#594432" stroke="#273d3b" stroke-width="10"/>
+<path d="M70 324L550 52 1030 324 550 600Z" fill="url(#floorboards)" opacity=".8"/>
+<path d="M70 324L550 52V-28L70 244Z" fill="#657f72" stroke="#273d3b" stroke-width="10"/>
+<path d="M550 52L1030 324V244L550 -28Z" fill="#48675f" stroke="#273d3b" stroke-width="10"/>
+<path d="M70 244L550 -28V52L70 324Z" fill="url(#wallpaper)"/>
+<path d="M550 -28L1030 244V324L550 52Z" fill="url(#wallpaper)"/>
 <!-- windows -->
-<g stroke="#203b42" stroke-width="7"><path d="M139 211L139 161 220 116 220 166Z" fill="#a8d1c0"/><path d="M242 154L242 104 323 60 323 110Z" fill="#a8d1c0"/><path d="M470 111L470 63 534 99 534 147Z" fill="#a8d1c0"/><path d="M566 165L566 117 630 153 630 201Z" fill="#a8d1c0"/></g>
-<g stroke="#5d847c" stroke-width="4"><path d="M179 139V188M139 186L220 141M282 82V132M242 129L323 84M502 82V129M470 87L534 123M598 135V182M566 141L630 177"/></g>
-<!-- wall sign -->
-<path d="M315 43L403 0 494 51 406 101Z" fill="#233e42" stroke="#172f35" stroke-width="5"/>
-<text x="405" y="52" text-anchor="middle" fill="#f1e7c9" font-size="17" font-weight="bold" letter-spacing="3">THE OFFICE</text>
-<!-- left desk cluster: marketing -->
-<g transform="translate(178 260)">
-<path d="M0 28L57 -3 126 36 68 68Z" fill="#815d45" stroke="#3b4140" stroke-width="5"/>
-<path d="M0 28V46L68 86V68Z" fill="#5a4538" stroke="#3b4140" stroke-width="4"/><path d="M68 68V86L126 54V36Z" fill="#694c3b" stroke="#3b4140" stroke-width="4"/>
-<path d="M43 13L69 -1 94 13 68 28Z" fill="#263e4a" stroke="#d7c88e" stroke-width="4"/><path d="M68 28V39" stroke="#263e4a" stroke-width="5"/>
-<rect x="14" y="42" width="18" height="12" fill="#d6b66f"/><path d="M18 45H28M18 49H25" stroke="#5b4b37" stroke-width="2"/>
+<g stroke="#273d3b" stroke-width="9">
+ <path d="M135 278V211L260 140V207Z" fill="#a8d7d1"/><path d="M292 189V122L417 51V118Z" fill="#a8d7d1"/>
+ <path d="M631 93V25L742 88V156Z" fill="#a8d7d1"/><path d="M783 180V113L894 176V244Z" fill="#a8d7d1"/>
 </g>
-<!-- social desk -->
-<g transform="translate(354 204)">
-<path d="M0 28L57 -3 126 36 68 68Z" fill="#815d45" stroke="#3b4140" stroke-width="5"/><path d="M0 28V46L68 86V68Z" fill="#5a4538" stroke="#3b4140" stroke-width="4"/><path d="M68 68V86L126 54V36Z" fill="#694c3b" stroke="#3b4140" stroke-width="4"/>
-<path d="M42 13L69 -2 96 13 69 29Z" fill="#263e4a" stroke="#d7c88e" stroke-width="4"/><path d="M69 29V39" stroke="#263e4a" stroke-width="5"/>
-<rect x="93" y="24" width="14" height="20" fill="#b9d8bd" stroke="#3d5143" stroke-width="3"/>
+<g stroke="#e5d7b4" stroke-width="5"><path d="M197 175V243M135 244L260 173M354 86V154M292 155L417 84M686 56V124M631 58L742 121M838 144V212M783 146L894 209"/></g>
+<!-- wall sign, clock, pinboard -->
+<path d="M398 38L548 -48 699 38 549 124Z" fill="#263e3c" stroke="#203431" stroke-width="7"/>
+<text x="550" y="46" text-anchor="middle" fill="#f3e8c9" font-size="24" font-weight="800" letter-spacing="5">THE OFFICE</text>
+<text x="550" y="72" text-anchor="middle" fill="#d9bd7a" font-size="10" letter-spacing="3">BRUYENNE PRODUCTIONS</text>
+<circle cx="964" cy="122" r="24" fill="#e9ddbd" stroke="#263e3c" stroke-width="6"/><path d="M964 122V104M964 122L978 130" stroke="#263e3c" stroke-width="4"/>
+<path d="M120 293L187 255 260 296 193 335Z" fill="#b68b58" stroke="#344842" stroke-width="5"/><path d="M132 291L187 260 246 293 191 324Z" fill="#e2d3ac"/><path d="M148 289L177 272 203 287 174 304Z" fill="#d27d65"/><path d="M190 312L222 294 239 304 207 323Z" fill="#8ca9a0"/>
+<!-- left work zone: marketing desk -->
+<g transform="translate(170 355)">
+ <path d="M0 26L76 -17 163 32 87 76Z" fill="#a87349" stroke="#493a30" stroke-width="6"/>
+ <path d="M0 26V50L87 100V76Z" fill="#755037" stroke="#493a30" stroke-width="5"/><path d="M87 76V100L163 56V32Z" fill="#60432f" stroke="#493a30" stroke-width="5"/>
+ <path d="M48 13L78 -4 108 13 78 30Z" fill="#263b49" stroke="#e2d0a4" stroke-width="5"/><path d="M78 30V44" stroke="#263b49" stroke-width="6"/><rect x="117" y="25" width="20" height="27" fill="#d9c99b" stroke="#4b4539" stroke-width="3"/><path d="M121 31H133M121 37H133M121 43H130" stroke="#8c7652" stroke-width="2"/>
+</g>
+<!-- second desk -->
+<g transform="translate(365 260)">
+ <path d="M0 24L70 -16 151 30 81 70Z" fill="#b27c4f" stroke="#493a30" stroke-width="6"/><path d="M0 24V46L81 93V70Z" fill="#79553b" stroke="#493a30" stroke-width="5"/><path d="M81 70V93L151 53V30Z" fill="#634832" stroke="#493a30" stroke-width="5"/>
+ <path d="M46 9L74 -7 102 9 74 25Z" fill="#263b49" stroke="#e2d0a4" stroke-width="5"/><path d="M74 25V39" stroke="#263b49" stroke-width="6"/><rect x="110" y="21" width="17" height="22" fill="#d4e4d1" stroke="#465b4d" stroke-width="3"/>
 </g>
 <!-- creative workstation -->
-<g transform="translate(514 293)">
-<path d="M0 25L54 -5 119 32 65 62Z" fill="#815d45" stroke="#3b4140" stroke-width="5"/><path d="M0 25V43L65 80V62Z" fill="#5a4538" stroke="#3b4140" stroke-width="4"/><path d="M65 62V80L119 50V32Z" fill="#694c3b" stroke="#3b4140" stroke-width="4"/>
-<path d="M36 10L60 -4 84 10 60 24Z" fill="#263e4a" stroke="#d7c88e" stroke-width="4"/><path d="M60 24V35" stroke="#263e4a" stroke-width="5"/>
+<g transform="translate(720 352)">
+ <path d="M0 24L70 -16 151 30 81 70Z" fill="#a87349" stroke="#493a30" stroke-width="6"/><path d="M0 24V46L81 93V70Z" fill="#79553b" stroke="#493a30" stroke-width="5"/><path d="M81 70V93L151 53V30Z" fill="#634832" stroke="#493a30" stroke-width="5"/>
+ <path d="M46 9L74 -7 102 9 74 25Z" fill="#263b49" stroke="#e2d0a4" stroke-width="5"/><path d="M74 25V39" stroke="#263b49" stroke-width="6"/><path d="M111 20L131 31 131 48 111 37Z" fill="#d4e4d1" stroke="#465b4d" stroke-width="3"/>
 </g>
-<!-- meeting table -->
-<g transform="translate(360 350)">
-<path d="M-65 0L0 -37 76 7 9 45Z" fill="#b47d50" stroke="#4b4036" stroke-width="5"/>
-<path d="M-65 0V15L9 60V45Z" fill="#76513d" stroke="#4b4036" stroke-width="4"/><path d="M9 45V60L76 22V7Z" fill="#8d6044" stroke="#4b4036" stroke-width="4"/>
-<path d="M-14 -7L2 -16 18 -7 2 2Z" fill="#e1cf9d"/><path d="M20 11L35 2 49 10 34 19Z" fill="#e1cf9d"/>
+<!-- central meeting table and chairs -->
+<g transform="translate(520 430)">
+ <path d="M-112 0L0 -64 128 8 15 73Z" fill="#c28c58" stroke="#493a30" stroke-width="7"/>
+ <path d="M-112 0V25L15 98V73Z" fill="#79553b" stroke="#493a30" stroke-width="5"/><path d="M15 73V98L128 33V8Z" fill="#654832" stroke="#493a30" stroke-width="5"/>
+ <path d="M-32 -19L0 -37 32 -19 0 -1Z" fill="#f0e2bd"/><path d="M42 22L74 4 100 19 68 37Z" fill="#f0e2bd"/><rect x="-7" y="-25" width="15" height="11" fill="#9cb5a0"/>
 </g>
-<!-- filing cabinet and plants -->
-<g><path d="M115 315L145 298 176 316 145 334Z" fill="#6c8271"/><path d="M115 315V356L145 374V334Z" fill="#425c51" stroke="#263f42" stroke-width="4"/><path d="M145 334V374L176 356V316Z" fill="#314b46" stroke="#263f42" stroke-width="4"/><path d="M126 329L145 340 164 329M126 344L145 355 164 344" stroke="#d5bf83" stroke-width="3"/></g>
-<g transform="translate(640 370)"><path d="M0 0L20 -11 41 1 21 13Z" fill="#b17c4d"/><path d="M0 0V20L21 33V13Z" fill="#815b3f"/><path d="M21 13V33L41 21V1Z" fill="#684b38"/><path d="M20 1V-45M20 -25L3 -39M20 -18L37 -36M20 -32L9 -51" stroke="#355d42" stroke-width="7"/><path d="M20 -42L10 -57 22 -61 31 -48Z" fill="#5f8c56"/></g>
-<!-- pixel people sprite 1 Maya -->
-<g class="hotspot" data-agent="Maya" tabindex="0" role="button" aria-label="Open Maya profile" transform="translate(239 249)">
-<ellipse class="glow" cx="0" cy="8" rx="39" ry="19"/><path d="M-12 0H12V17H-12Z" fill="#bd8a61" stroke="#263a3c" stroke-width="3"/><path d="M-10 -14H10V0H-10Z" fill="#d8ad83" stroke="#263a3c" stroke-width="3"/><path d="M-12 -17H12V-9H-12Z" fill="#654b3e"/><rect x="-7" y="-7" width="4" height="4" fill="#263a3c"/><rect x="4" y="-7" width="4" height="4" fill="#263a3c"/><path d="M-15 17H-7V25H-15ZM7 17H15V25H7Z" fill="#344b56"/>
+<!-- meeting chairs -->
+<g fill="#4d6870" stroke="#273d3b" stroke-width="4"><path d="M386 428L410 414 433 427 409 441Z"/><path d="M386 428V450L409 464V441Z"/><path d="M409 441V464L433 450V427Z"/><path d="M632 428L656 414 679 427 655 441Z"/><path d="M632 428V450L655 464V441Z"/><path d="M655 441V464L679 450V427Z"/></g>
+<!-- lounge couch and coffee table -->
+<g transform="translate(800 500)">
+ <path d="M-40 5L22 -31 104 16 42 52Z" fill="#6f8e83" stroke="#263f3b" stroke-width="6"/><path d="M-40 5V38L42 85V52Z" fill="#47685e" stroke="#263f3b" stroke-width="5"/><path d="M42 52V85L104 49V16Z" fill="#36564f" stroke="#263f3b" stroke-width="5"/>
+ <path d="M-26 5L22 -22 88 16 40 44Z" fill="#a7b8a0" stroke="#344e47" stroke-width="3"/><path d="M-18 17L-18 34M89 47L89 62" stroke="#263f3b" stroke-width="7"/>
 </g>
-<!-- Sophie -->
-<g class="hotspot" data-agent="Sophie" tabindex="0" role="button" aria-label="Open Sophie profile" transform="translate(415 195)">
-<ellipse class="glow" cx="0" cy="8" rx="39" ry="19"/><path d="M-12 0H12V17H-12Z" fill="#d5a77e" stroke="#263a3c" stroke-width="3"/><path d="M-10 -14H10V0H-10Z" fill="#edc79d" stroke="#263a3c" stroke-width="3"/><path d="M-12 -17H12V-9H-12Z" fill="#5b3e34"/><rect x="-7" y="-7" width="4" height="4" fill="#263a3c"/><rect x="4" y="-7" width="4" height="4" fill="#263a3c"/><path d="M-15 17H-7V25H-15ZM7 17H15V25H7Z" fill="#344b56"/>
+<g transform="translate(690 545)"><path d="M0 0L38 -22 82 3 44 26Z" fill="#c28c58" stroke="#493a30" stroke-width="4"/><path d="M0 0V13L44 39V26Z" fill="#79553b"/><path d="M44 26V39L82 17V3Z" fill="#634832"/></g>
+<!-- bookshelf -->
+<g transform="translate(930 278)"><path d="M0 0L44 -25 44 69 0 94Z" fill="#654b39" stroke="#293e3b" stroke-width="5"/><path d="M44 -25L77 -6 77 88 44 69Z" fill="#493b32" stroke="#293e3b" stroke-width="5"/><path d="M4 20L42 -2M4 47L42 25M4 74L42 52" stroke="#d4b77a" stroke-width="5"/><path d="M9 17L17 12M23 9L32 4M9 44L18 39M25 35L34 30M9 71L17 66M25 62L34 57" stroke="#d78a67" stroke-width="5"/></g>
+<!-- plants -->
+<g transform="translate(110 490)"><path d="M0 0L27 -16 55 0 28 16Z" fill="#b47e4d"/><path d="M0 0V27L28 44V16Z" fill="#835b3e"/><path d="M28 16V44L55 27V0Z" fill="#654832"/><path d="M28 0V-70M28 -40L7 -57M28 -31L49 -54M28 -52L16 -72" stroke="#315c43" stroke-width="8"/><path d="M28 -65L12 -82 27 -89 43 -72Z" fill="#6d985e"/></g>
+<g transform="translate(985 515)"><path d="M0 0L22 -13 45 0 23 14Z" fill="#b47e4d"/><path d="M0 0V24L23 38V14Z" fill="#835b3e"/><path d="M23 14V38L45 24V0Z" fill="#654832"/><path d="M23 0V-52M23 -30L6 -46M23 -20L41 -41" stroke="#315c43" stroke-width="7"/></g>
+<!-- small coffee counter -->
+<g transform="translate(190 270)"><path d="M0 0L47 -27 94 0 47 27Z" fill="#8d6949" stroke="#344842" stroke-width="4"/><path d="M0 0V42L47 69V27Z" fill="#674c38" stroke="#344842" stroke-width="4"/><path d="M47 27V69L94 42V0Z" fill="#523e31" stroke="#344842" stroke-width="4"/><rect x="37" y="-22" width="22" height="20" fill="#293d42" stroke="#e4d2a7" stroke-width="3"/><path d="M42 -17H54M48 -12V-5" stroke="#d9bd7a" stroke-width="2"/></g>
+<!-- room labels -->
+<g font-family="Courier New,monospace" font-size="12" font-weight="bold" letter-spacing="1.5" fill="#354a3e"><text x="170" y="475">MARKETING</text><text x="366" y="370">SOCIAL</text><text x="748" y="458">CREATIVE</text><text x="462" y="556">MEETING ROOM</text><text x="807" y="598">LOUNGE</text></g>
+<!-- Seven distinct pixel-art team members -->
+<g class="hotspot" data-agent="Maya" tabindex="0" role="button" aria-label="Maya" transform="translate(260 360)">
+ <ellipse class="glow" cx="0" cy="37" rx="25" ry="10"/><rect x="-10" y="24" width="8" height="15" fill="#344b56"/><rect x="3" y="24" width="8" height="15" fill="#344b56"/><rect x="-13" y="37" width="12" height="5" fill="#27353a"/><rect x="2" y="37" width="12" height="5" fill="#27353a"/><rect x="-15" y="4" width="30" height="23" fill="#bd7652" stroke="#263a3c" stroke-width="2"/><rect x="-19" y="7" width="5" height="17" fill="#bd7652"/><rect x="14" y="7" width="5" height="17" fill="#bd7652"/><rect x="-5" y="0" width="10" height="7" fill="#d8ad83"/><rect x="-12" y="-19" width="24" height="21" fill="#d8ad83" stroke="#263a3c" stroke-width="2"/><path d="M-13 -17V-25H-8V-29H8V-25H13V-14H8V-20H-8V-14Z" fill="#5b3b2e"/><rect x="-7" y="-11" width="3" height="3" fill="#263a3c"/><rect x="4" y="-11" width="3" height="3" fill="#263a3c"/><rect x="6" y="9" width="5" height="6" fill="#e4bd70"/>
 </g>
-<!-- Daisy -->
-<g class="hotspot" data-agent="Daisy" tabindex="0" role="button" aria-label="Open Daisy profile" transform="translate(568 285)">
-<ellipse class="glow" cx="0" cy="8" rx="39" ry="19"/><path d="M-12 0H12V17H-12Z" fill="#b77c58" stroke="#263a3c" stroke-width="3"/><path d="M-10 -14H10V0H-10Z" fill="#d4a17c" stroke="#263a3c" stroke-width="3"/><path d="M-12 -17H12V-9H-12Z" fill="#292c36"/><rect x="-7" y="-7" width="4" height="4" fill="#263a3c"/><rect x="4" y="-7" width="4" height="4" fill="#263a3c"/><path d="M-15 17H-7V25H-15ZM7 17H15V25H7Z" fill="#344b56"/>
+<g class="hotspot" data-agent="Sophie" tabindex="0" role="button" aria-label="Sophie" transform="translate(450 270)">
+ <ellipse class="glow" cx="0" cy="37" rx="25" ry="10"/><rect x="-10" y="24" width="8" height="15" fill="#35495a"/><rect x="3" y="24" width="8" height="15" fill="#35495a"/><rect x="-13" y="37" width="12" height="5" fill="#27353a"/><rect x="2" y="37" width="12" height="5" fill="#27353a"/><rect x="-15" y="4" width="30" height="23" fill="#6f8f83" stroke="#263a3c" stroke-width="2"/><rect x="-19" y="7" width="5" height="17" fill="#6f8f83"/><rect x="14" y="7" width="5" height="17" fill="#6f8f83"/><rect x="-5" y="0" width="10" height="7" fill="#edc79d"/><rect x="-12" y="-19" width="24" height="21" fill="#edc79d" stroke="#263a3c" stroke-width="2"/><path d="M-13 -17V-27H-8V-31H8V-27H13V-10H8V-20H-8V-10Z" fill="#49352f"/><rect x="-7" y="-11" width="3" height="3" fill="#263a3c"/><rect x="4" y="-11" width="3" height="3" fill="#263a3c"/><rect x="6" y="9" width="5" height="6" fill="#e4bd70"/>
 </g>
-<!-- Charlie -->
-<g class="hotspot" data-agent="Charlie" tabindex="0" role="button" aria-label="Open Charlie profile" transform="translate(365 324)">
-<ellipse class="glow" cx="0" cy="8" rx="39" ry="19"/><path d="M-12 0H12V17H-12Z" fill="#c28e69" stroke="#263a3c" stroke-width="3"/><path d="M-10 -14H10V0H-10Z" fill="#dfb18a" stroke="#263a3c" stroke-width="3"/><path d="M-12 -17H12V-9H-12Z" fill="#493b31"/><rect x="-7" y="-7" width="4" height="4" fill="#263a3c"/><rect x="4" y="-7" width="4" height="4" fill="#263a3c"/><path d="M-15 17H-7V25H-15ZM7 17H15V25H7Z" fill="#344b56"/>
+<g class="hotspot" data-agent="Charlie" tabindex="0" role="button" aria-label="Charlie" transform="translate(570 430)">
+ <ellipse class="glow" cx="0" cy="37" rx="25" ry="10"/><rect x="-10" y="24" width="8" height="15" fill="#394a4c"/><rect x="3" y="24" width="8" height="15" fill="#394a4c"/><rect x="-13" y="37" width="12" height="5" fill="#27353a"/><rect x="2" y="37" width="12" height="5" fill="#27353a"/><rect x="-15" y="4" width="30" height="23" fill="#7186a1" stroke="#263a3c" stroke-width="2"/><rect x="-19" y="7" width="5" height="17" fill="#7186a1"/><rect x="14" y="7" width="5" height="17" fill="#7186a1"/><rect x="-5" y="0" width="10" height="7" fill="#dfb18a"/><rect x="-12" y="-19" width="24" height="21" fill="#dfb18a" stroke="#263a3c" stroke-width="2"/><path d="M-13 -17V-25H-8V-29H8V-25H13V-14H8V-20H-8V-14Z" fill="#493b31"/><rect x="-7" y="-11" width="3" height="3" fill="#263a3c"/><rect x="4" y="-11" width="3" height="3" fill="#263a3c"/><rect x="6" y="9" width="5" height="6" fill="#e4bd70"/>
 </g>
-<!-- labels -->
-<g class="tiny-label"><text x="180" y="372">MARKETING</text><text x="360" y="290">SOCIAL MEDIA</text><text x="526" y="393">CREATIVE STUDIO</text><text x="333" y="430">MEETING ROOM</text></g>
-<!-- wall mounted clock -->
-<circle cx="690" cy="128" r="18" fill="#e5d7ac" stroke="#243e42" stroke-width="5"/><path d="M690 128V115M690 128L700 134" stroke="#243e42" stroke-width="3"/>
+<g class="hotspot" data-agent="Daisy" tabindex="0" role="button" aria-label="Daisy" transform="translate(805 360)">
+ <ellipse class="glow" cx="0" cy="37" rx="25" ry="10"/><rect x="-10" y="24" width="8" height="15" fill="#3e4659"/><rect x="3" y="24" width="8" height="15" fill="#3e4659"/><rect x="-13" y="37" width="12" height="5" fill="#27353a"/><rect x="2" y="37" width="12" height="5" fill="#27353a"/><rect x="-15" y="4" width="30" height="23" fill="#b47a86" stroke="#263a3c" stroke-width="2"/><rect x="-19" y="7" width="5" height="17" fill="#b47a86"/><rect x="14" y="7" width="5" height="17" fill="#b47a86"/><rect x="-5" y="0" width="10" height="7" fill="#d4a17c"/><rect x="-12" y="-19" width="24" height="21" fill="#d4a17c" stroke="#263a3c" stroke-width="2"/><path d="M-13 -17V-27H-8V-31H8V-27H13V-10H8V-20H-8V-10Z" fill="#292c36"/><rect x="-7" y="-11" width="3" height="3" fill="#263a3c"/><rect x="4" y="-11" width="3" height="3" fill="#263a3c"/><rect x="6" y="9" width="5" height="6" fill="#e4bd70"/>
+</g>
+<g class="hotspot" data-agent="Alex" tabindex="0" role="button" aria-label="Alex" transform="translate(710 290)">
+ <ellipse class="glow" cx="0" cy="37" rx="25" ry="10"/><rect x="-10" y="24" width="8" height="15" fill="#354c4a"/><rect x="3" y="24" width="8" height="15" fill="#354c4a"/><rect x="-13" y="37" width="12" height="5" fill="#27353a"/><rect x="2" y="37" width="12" height="5" fill="#27353a"/><rect x="-15" y="4" width="30" height="23" fill="#8c9c6a" stroke="#263a3c" stroke-width="2"/><rect x="-19" y="7" width="5" height="17" fill="#8c9c6a"/><rect x="14" y="7" width="5" height="17" fill="#8c9c6a"/><rect x="-5" y="0" width="10" height="7" fill="#c99570"/><rect x="-12" y="-19" width="24" height="21" fill="#c99570" stroke="#263a3c" stroke-width="2"/><path d="M-13 -17V-25H-8V-29H8V-25H13V-14H8V-20H-8V-14Z" fill="#342d2a"/><rect x="-7" y="-11" width="3" height="3" fill="#263a3c"/><rect x="4" y="-11" width="3" height="3" fill="#263a3c"/><rect x="6" y="9" width="5" height="6" fill="#e4bd70"/>
+</g>
+<g class="hotspot" data-agent="Parker" tabindex="0" role="button" aria-label="Parker" transform="translate(365 475)">
+ <ellipse class="glow" cx="0" cy="37" rx="25" ry="10"/><rect x="-10" y="24" width="8" height="15" fill="#45515a"/><rect x="3" y="24" width="8" height="15" fill="#45515a"/><rect x="-13" y="37" width="12" height="5" fill="#27353a"/><rect x="2" y="37" width="12" height="5" fill="#27353a"/><rect x="-15" y="4" width="30" height="23" fill="#b5a16f" stroke="#263a3c" stroke-width="2"/><rect x="-19" y="7" width="5" height="17" fill="#b5a16f"/><rect x="14" y="7" width="5" height="17" fill="#b5a16f"/><rect x="-5" y="0" width="10" height="7" fill="#d7a982"/><rect x="-12" y="-19" width="24" height="21" fill="#d7a982" stroke="#263a3c" stroke-width="2"/><path d="M-13 -17V-25H-8V-29H8V-25H13V-14H8V-20H-8V-14Z" fill="#6a5540"/><rect x="-7" y="-11" width="3" height="3" fill="#263a3c"/><rect x="4" y="-11" width="3" height="3" fill="#263a3c"/><rect x="6" y="9" width="5" height="6" fill="#e4bd70"/>
+</g>
+<g class="hotspot" data-agent="Cameron" tabindex="0" role="button" aria-label="Cameron" transform="translate(880 510)">
+ <ellipse class="glow" cx="0" cy="37" rx="25" ry="10"/><rect x="-10" y="24" width="8" height="15" fill="#394b55"/><rect x="3" y="24" width="8" height="15" fill="#394b55"/><rect x="-13" y="37" width="12" height="5" fill="#27353a"/><rect x="2" y="37" width="12" height="5" fill="#27353a"/><rect x="-15" y="4" width="30" height="23" fill="#648a91" stroke="#263a3c" stroke-width="2"/><rect x="-19" y="7" width="5" height="17" fill="#648a91"/><rect x="14" y="7" width="5" height="17" fill="#648a91"/><rect x="-5" y="0" width="10" height="7" fill="#d2a17d"/><rect x="-12" y="-19" width="24" height="21" fill="#d2a17d" stroke="#263a3c" stroke-width="2"/><path d="M-13 -17V-25H-8V-29H8V-25H13V-14H8V-20H-8V-14Z" fill="#3d3431"/><rect x="-7" y="-11" width="3" height="3" fill="#263a3c"/><rect x="4" y="-11" width="3" height="3" fill="#263a3c"/><rect x="6" y="9" width="5" height="6" fill="#e4bd70"/>
+</g>
 </svg>
 </div>
 <div class="scene-caption"><span><b>TIP:</b> Selecteer een medewerker in het kantoor of in de teamlijst.</span><span>HQ / 01</span></div>
-<div class="feed"><div class="panelhead"><h2>ACTIVITY LOG</h2><span class="micro">LATEST OFFICE UPDATES</span></div><div id="feed"><div class="feeditem"><b>THE OFFICE</b> — De deuren zijn geopend.<time>Vandaag</time></div><div class="feeditem"><b>Sophie</b> — Aangesteld als Social Media Operations Manager.<time>Vandaag</time></div></div></div>
+<div class="feed"><div class="panelhead"><h2>ACTIVITY LOG</h2><span class="micro">LATEST OFFICE UPDATES</span></div><div id="feed"><div class="feeditem"><b>THE OFFICE</b> — Het kantoor is geopend voor de werkdag.<time>Vandaag</time></div><div class="feeditem"><b>Sophie</b> — Aangesteld als Social Media Operations Manager.<time>Vandaag</time></div></div></div>
 </section>
-<aside class="panel"><div class="panelhead"><h2>THE TEAM</h2><span class="micro">THE PEOPLE BEHIND THE WORK</span></div><div class="team" id="team"></div><div class="detail" id="detail"><strong>SELECT AN EMPLOYEE</strong><p>Klik op een medewerker om diens functie en verantwoordelijkheden te bekijken.</p></div></aside>
+<aside class="panel"><div class="panelhead"><h2>THE TEAM</h2><span class="micro">07 MEMBERS</span></div><div class="team" id="team"></div><div class="detail" id="detail"><strong>SELECT AN EMPLOYEE</strong><p>Klik op een medewerker om diens functie en verantwoordelijkheden te bekijken.</p></div></aside>
 </div>
 <div class="footer">THE OFFICE · AN INTERNAL PROJECT BY BRUYENNE PRODUCTIONS</div>
 </main></div>
