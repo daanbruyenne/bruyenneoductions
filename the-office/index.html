@@ -52,7 +52,7 @@ button{font:inherit;color:inherit;cursor:pointer}.app{height:100vh;display:grid;
 <aside class="sidebar">
  <div class="logo">BP</div>
  <nav class="nav" aria-label="Hoofdnavigatie">
-  <button class="active" data-view="office" title="Bureau" aria-label="Bureau">▦</button><button data-view="team" title="Team" aria-label="Team">♙</button><button data-view="tasks" title="Taken" aria-label="Taken">☷</button><button data-view="content" title="Content" aria-label="Content">▤</button><button data-view="journal" title="Journal" aria-label="Journal">◷</button>
+  <button class="active" data-view="office" title="Bureau" aria-label="Bureau">▦</button><button data-view="tasks" title="Taken" aria-label="Taken">☷</button><button data-view="content" title="Content" aria-label="Content">▤</button><button data-view="journal" title="Journal" aria-label="Journal">◷</button>
  </nav>
  <button class="navbottom" id="settingsButton" title="Instellingen" aria-label="Instellingen" style="border:0;background:transparent;cursor:pointer">⚙</button>
 </aside>
@@ -80,7 +80,7 @@ button{font:inherit;color:inherit;cursor:pointer}.app{height:100vh;display:grid;
 </main>
 <aside class="rightpanel">
  <div class="righthead"><h2>Het team</h2><span>7 medewerkers</span></div>
- <div class="sectionlabel">AAN HET WERK</div>
+ <div class="sectionlabel" id="teamSectionLabel">TEAMSTATUS · LIVE</div>
  <div class="team" id="team"></div>
  <div class="detail" id="detail"><b>Welkom in THE OFFICE</b><p>Selecteer een medewerker in het kantoor of in de lijst om diens rol en huidige opdracht te bekijken.</p></div>
  <div class="activity"><h3>ACTIVITEIT</h3><p><strong>Maya</strong> heeft de dagplanning klaargezet.</p><p><strong>Sophie</strong> werkt aan de socialmediaplanning.</p></div>
@@ -216,7 +216,7 @@ function openPassport(p){
  document.getElementById('passportRole').textContent=p.role;
  document.getElementById('passportId').textContent='BP · TEAMLID '+p.initials;
  document.getElementById('passportTask').textContent=p.task;
- document.getElementById('passportStatus').textContent='● AAN HET WERK';
+ document.getElementById('passportStatus').textContent=statusDot(agentStatus(p))+' '+agentStatus(p).toUpperCase();
  const list=document.getElementById('passportPlan');list.replaceChildren();
  (p.plan||[]).forEach((item,i)=>{const li=document.createElement('li');li.textContent=item;list.appendChild(li)});
  document.querySelector('.passport').style.setProperty('--passport-color','#'+p.shirt.toString(16).padStart(6,'0'));
@@ -228,7 +228,7 @@ function select(p){selected=p;document.querySelectorAll('.member').forEach(el=>e
 document.getElementById('passportClose').addEventListener('click',closePassport);
 document.getElementById('passportBackdrop').addEventListener('click',e=>{if(e.target.id==='passportBackdrop')closePassport()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePassport()});
-people.forEach(p=>{const b=document.createElement('button');b.className='member';b.dataset.name=p.name;b.innerHTML='<span class="avatar" style="background-image:url('+(p.photoFile||'./assets/employee-portraits.webp')+');background-size:'+(p.photoFile?'cover':'400% 200%')+';background-position:'+(p.photoFile?'center':(p.photoIndex%4*100/3)+'% '+(Math.floor(p.photoIndex/4)*100)+'%')+'"></span><span class="membertext"><b>'+p.name+'</b><small>'+p.role+'</small></span><span class="status">● Werkt</span>';b.addEventListener('click',()=>select(p));team.appendChild(b)});
+people.forEach(p=>{const b=document.createElement('button');b.className='member';b.dataset.name=p.name;b.innerHTML='<span class="avatar" style="background-image:url('+(p.photoFile||'./assets/employee-portraits.webp')+');background-size:'+(p.photoFile?'cover':'400% 200%')+';background-position:'+(p.photoFile?'center':(p.photoIndex%4*100/3)+'% '+(Math.floor(p.photoIndex/4)*100)+'%')+'"></span><span class="membertext"><b>'+p.name+'</b><small>'+p.role+'</small></span><span class="status" data-status-for="'+p.name+'">● Werkt</span>';b.addEventListener('click',()=>select(p));team.appendChild(b)});
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);const aspect=w/h;const view=15.8/zoom;camera.left=-view*aspect/2;camera.right=view*aspect/2;camera.top=view/2;camera.bottom=-view/2;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);resize();
 const zoneRaycaster=new THREE.Raycaster();
@@ -259,20 +259,47 @@ const activityLog=[
  'Parker controleert de planning.',
  'Cameron volgt nieuwe reacties op.'
 ];
+const contentItems=[
+ {title:'Achter de schermen bij Bruyenne Productions',type:'Instagram-post',owner:'Sophie',channel:'Instagram',date:'In voorbereiding',description:'Een korte kennismaking met de mensen en afdelingen achter Bruyenne Productions.'},
+ {title:'Meet the team',type:'Korte video',owner:'Charlie',channel:'Instagram · TikTok',date:'Na montage',description:'Charlie werkt het format uit; Daisy verzorgt de visuele stijl en afwerking.'},
+ {title:'Een project van idee tot resultaat',type:'Carousel',owner:'Sophie',channel:'Instagram · LinkedIn',date:'Nog te plannen',description:'Een reeks beelden die het creatieve proces en de verschillende stappen toont.'},
+ {title:'Projectupdate',type:'Campagnebericht',owner:'Maya',channel:'Meerdere kanalen',date:'Nog te plannen',description:'Een overzicht van nieuws en updates uit de verschillende projecten.'}
+];
+const journalEntries=[];
+function logActivity(message){journalEntries.unshift({time:new Date().toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'}),message});if(journalEntries.length>35)journalEntries.pop();}
+function agentStatus(p){
+ const a=agents.find(x=>x.userData.person===p);if(!a)return 'Onbekend';
+ const phase=a.userData.phaseName;
+ if(phase==='arrival')return 'Binnenkomst';
+ if(phase==='departure')return 'Naar huis';
+ if(phase==='break')return 'Pauze';
+ if(phase==='meeting')return 'Teammeeting';
+ if(phase==='collaboration')return activeCollaboration?.members.includes(p.name)?'Samenwerking':'Aan het werk';
+ if(a.userData.wanderOut)return a.userData.path.length?'Onderweg':'Even weg';
+ return 'Aan het werk';
+}
+function statusDot(status){return status==='Pauze'?'Ⅱ':status==='Naar huis'?'↗':status==='Teammeeting'?'◉':status==='Samenwerking'?'↔':status==='Onderweg'||status==='Even weg'?'↗':'●';}
+function refreshTeamStatuses(){
+ people.forEach(p=>{const el=document.querySelector('[data-status-for="'+p.name+'"]');if(el){const st=agentStatus(p);el.textContent=statusDot(st)+' '+st;el.style.color=st==='Pauze'?'#b58a4d':st==='Naar huis'?'#929893':'#4f9873';}});
+ const working=people.filter(p=>!['Pauze','Naar huis','Binnenkomst'].includes(agentStatus(p))).length;
+ document.querySelector('.righthead span').textContent=working+' actief · 7 totaal';
+ const selectedStatus=document.getElementById('passportStatus');if(selected&&document.getElementById('passportBackdrop').classList.contains('open'))selectedStatus.textContent=statusDot(agentStatus(selected))+' '+agentStatus(selected).toUpperCase();
+}
 function openView(view){
  document.querySelectorAll('.nav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
  if(view==='office'){viewPanel.classList.remove('open');viewPanel.hidden=true;return;}
  viewPanel.hidden=false;viewPanel.classList.add('open');
  const head=(title,sub)=>'<div class="view-panel-head"><div><h2>'+title+'</h2><p>'+sub+'</p></div><button class="view-panel-close" onclick="document.getElementById(\'viewPanel\').classList.remove(\'open\');document.getElementById(\'viewPanel\').hidden=true;document.querySelectorAll(\'.nav button[data-view]\').forEach(b=>b.classList.toggle(\'active\',b.dataset.view===\'office\'))">Terug naar bureau</button></div>';
- if(view==='team'){
-  viewPanel.innerHTML=head('Teamoverzicht','Alle medewerkers en hun huidige opdrachten.')+'<div class="view-grid">'+people.map(p=>'<article class="view-card"><div class="meta">'+p.initials+' · Bruyenne Productions</div><h3>'+p.name+'</h3><p>'+p.role+'</p><p>'+p.task+'</p><button class="view-action" data-person="'+p.name+'">Open medewerkerspaspoort</button></article>').join('')+'</div>';
-  viewPanel.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>{const p=people.find(x=>x.name===b.dataset.person);openView('office');select(p)});
- }else if(view==='tasks'){
-  viewPanel.innerHTML=head('Takenbord','De huidige werkverdeling van THE OFFICE.')+'<div class="view-grid">'+people.map(p=>'<article class="view-card"><div class="meta">TOEGEWEZEN AAN '+p.name.toUpperCase()+'</div><h3>'+p.plan[0]+'</h3><p>'+p.task+'</p><p><strong>Status:</strong> In planning</p></article>').join('')+'</div>';
+ if(view==='tasks'){
+  const taskRows=people.map((p,i)=>{const st=agentStatus(p);const task=activeCollaboration&&activeCollaboration.members.includes(p.name)&&agents[i]?.userData.phaseName==='collaboration'?activeCollaboration.title:p.plan[0];const progress=st==='Pauze'?'Gepauzeerd':st==='Naar huis'?'Afgerond':st==='Samenwerking'?'In uitvoering':st==='Teammeeting'?'Bespreking':'In uitvoering';return '<article class="view-card"><div class="meta">TOEGEWEZEN AAN '+p.name.toUpperCase()+' · '+p.role.toUpperCase()+'</div><h3>'+task+'</h3><p>'+p.task+'</p><p><strong>Status:</strong> '+progress+'</p><p><strong>Medewerker:</strong> '+st+'</p></article>'}).join('');
+  viewPanel.innerHTML=head('Takenbord','Werkverdeling, verantwoordelijken en actuele voortgang.')+'<div class="view-grid">'+taskRows+'</div>';
  }else if(view==='content'){
-  viewPanel.innerHTML=head('Contentplanning','Voorbereide contentideeën voor Bruyenne Productions.')+'<div class="view-grid"><article class="view-card"><div class="meta">SOCIAL POST · CONCEPT</div><h3>Een kijkje achter de schermen</h3><p>Sophie werkt aan een post over het creatieve proces binnen Bruyenne Productions.</p><p><strong>Status:</strong> Concept</p></article><article class="view-card"><div class="meta">VIDEO · IDEE</div><h3>Meet the team</h3><p>Charlie werkt een korte kennismakingsvideo uit met Daisy voor de visuele afwerking.</p><p><strong>Status:</strong> Idee</p></article><article class="view-card"><div class="meta">CAMPAGNE · PLANNING</div><h3>Volgende projectupdate</h3><p>Maya verzamelt de belangrijkste updates voor een volgende campagne.</p><p><strong>Status:</strong> Gepland</p></article></div>';
+  const contentStage=['Concept','In uitwerking','Interne controle','Klaar voor goedkeuring'];
+  const stageIndex=Math.min(3,Math.floor(((performance.now()-simulationStart)/1000%120)/30));
+  viewPanel.innerHTML=head('Contentplanning','Overzicht van contentideeën en hun volgende stap.')+'<div class="view-grid">'+contentItems.map((item,i)=>'<article class="view-card"><div class="meta">'+item.type.toUpperCase()+' · '+item.channel.toUpperCase()+'</div><h3>'+item.title+'</h3><p>'+item.description+'</p><p><strong>Verantwoordelijke:</strong> '+item.owner+'</p><p><strong>Planning:</strong> '+item.date+'</p><p><strong>Status:</strong> '+contentStage[Math.min(3,Math.max(0,stageIndex-(i===0?0:i===1?1:i===2?2:3)))]+'</p></article>').join('')+'</div><p style="font-size:10px;color:#929893;margin-top:14px">Dit is voorlopig de interne demo-planning. Publiceren en koppelen aan sociale media volgt in een volgende fase.</p>';
  }else if(view==='journal'){
-  viewPanel.innerHTML=head('Activiteitenjournal','Een overzicht van de laatste teamactiviteiten.')+'<div class="view-grid">'+activityLog.map((x,i)=>'<article class="view-card"><div class="meta">ACTIVITEIT '+String(i+1).padStart(2,'0')+'</div><p>'+x+'</p></article>').join('')+'</div>';
+  const entries=journalEntries.length?journalEntries:[{time:'--:--',message:'Het activiteitenjournaal staat klaar. Nieuwe gebeurtenissen verschijnen hier tijdens de simulatie.'}];
+  viewPanel.innerHTML=head('Activiteitenjournaal','Live registratie van bewegingen, werkmomenten en teamactiviteiten.')+'<div class="view-grid">'+entries.map((x,i)=>'<article class="view-card"><div class="meta">'+x.time+' · ACTIVITEIT '+String(i+1).padStart(2,'0')+'</div><p>'+x.message+'</p></article>').join('')+'</div>';
  }else if(view==='settings'){
   viewPanel.innerHTML=head('Instellingen','Instellingen voor de visuele testdag.')+'<div class="view-grid"><article class="view-card"><h3>Simulatie</h3><p>De testdag duurt twee minuten en herhaalt automatisch.</p><button class="view-action" id="restartSimulation">Testdag opnieuw starten</button></article><article class="view-card"><h3>Geluid</h3><p>Er zijn momenteel geen geluidseffecten actief.</p></article><article class="view-card"><h3>Team</h3><p>7 fictieve medewerkers in de kantoorvisualisatie.</p></article></div>';
   document.getElementById('restartSimulation').onclick=()=>{simulationStart=performance.now();notify('Testdag opnieuw gestart');openView('office')};
@@ -388,6 +415,7 @@ function updateSimulation(now,dt){
     );
     routeTo(a,roam,'work');data.wanderOut=true;
     data.wanderReturnAt=now+3500+Math.random()*5000;
+    logActivity(people[i].name+' staat even op en verplaatst zich door het kantoor.');
     logActivity(people[i].name+' staat even op en verplaatst zich door het kantoor.');
    }
   }
