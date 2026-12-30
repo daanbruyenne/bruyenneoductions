@@ -353,14 +353,14 @@ function updateSimulation(now,dt){
   if(data.path.length && data.waypoint<data.path.length){
    const point=data.path[data.waypoint];
    const dx=point.x-a.position.x,dz=point.z-a.position.z,dist=Math.hypot(dx,dz);
-   const desired=Math.min(.045,Math.max(.018,dist*.10));
-   data.speed+=(desired-data.speed)*Math.min(1,dt*5);
+   const desired=Math.min(.105,Math.max(.065,dist*.22));
+   data.speed+=(desired-data.speed)*Math.min(1,dt*10);
    const step=Math.min(dist,data.speed*dt);
    if(dist>.035){
     a.position.x+=dx/dist*step;a.position.z+=dz/dist*step;
     const face=Math.atan2(dx,dz);
     let diff=((face-a.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
-    a.rotation.y+=diff*Math.min(1,dt*7);
+    a.rotation.y+=diff*Math.min(1,dt*12);
     moving=true;
    }else{
     a.position.x=point.x;a.position.z=point.z;data.waypoint++;
@@ -372,8 +372,8 @@ function updateSimulation(now,dt){
    const idle=Math.sin(now/850+data.idleOffset)*.018;
    a.rotation.y=data.baseRotationY+idle;
   }
-  const gait=moving?Math.sin(now/95+i)*.075:Math.sin(now/410+i)*.012;
-  a.position.y=moving?Math.abs(Math.sin(now/105+i))*.045:Math.sin(now/360+i*.9)*.012;
+  const gait=moving?Math.sin(now/72+i)*.105:Math.sin(now/410+i)*.012;
+  a.position.y=moving?Math.abs(Math.sin(now/78+i))*.065:Math.sin(now/360+i*.9)*.012;
   // Gentle body/arm/leg motion while walking.
   if(a.children[0])a.children[0].rotation.x=moving?gait*.35:0;
   if(a.children[4])a.children[4].rotation.x=moving?gait:0;
