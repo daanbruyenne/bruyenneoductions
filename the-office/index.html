@@ -10,6 +10,28 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font:13px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 button{font:inherit;color:inherit;cursor:pointer}.app{height:100vh;display:grid;grid-template-columns:66px minmax(0,1fr) 250px;background:#f4f3ee}
 .sidebar{background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:17px 8px;gap:17px;z-index:3}.logo{width:34px;height:34px;border-radius:10px;background:#263a36;color:#fff;display:grid;place-items:center;font-weight:800;font-size:12px;letter-spacing:-1px;margin-bottom:12px}.nav{display:flex;flex-direction:column;gap:8px;width:100%}.nav button{height:42px;width:48px;border:0;border-radius:9px;background:transparent;color:#8a908d;font-size:18px;margin:auto}.nav button.active,.nav button:hover{background:#eeedf8;color:#6359a4}.navbottom{margin-top:auto;color:#a0a5a2;font-size:17px}.workspace{min-width:0;display:flex;flex-direction:column;position:relative}.topbar{height:68px;flex:none;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 25px;z-index:2}.heading small{display:block;color:#9a9d98;font-size:9px;letter-spacing:1.6px;font-weight:700}.heading h1{font-size:19px;font-weight:650;margin:2px 0 0;letter-spacing:-.4px}.topright{display:flex;align-items:center;gap:18px;color:#8b918e;font-size:10px}.openpill{color:#458b68;background:#edf6ef;padding:6px 10px;border-radius:20px;font-weight:650}.clock{font-variant-numeric:tabular-nums}.stage{position:relative;flex:1;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 46%,#fff 0%,#f0efe9 67%,#e8e7df 100%)}#officeCanvas{width:100%;height:100%;display:block;outline:none}.scene-tools{position:absolute;top:15px;right:16px;display:flex;gap:5px;padding:5px;background:#ffffffed;border:1px solid #e6e5df;border-radius:9px;box-shadow:0 3px 14px #252a2b12;z-index:2}.scene-tools button{border:0;background:transparent;width:29px;height:27px;border-radius:5px;color:#6d7470;font-size:15px}.scene-tools button:hover{background:#f0f0eb}.floor-tabs{position:absolute;left:16px;bottom:15px;display:flex;gap:7px;z-index:2}.floor-tab{background:#ffffffed;border:1px solid #e4e3dc;border-radius:8px;padding:8px 11px;min-width:112px;box-shadow:0 3px 12px #252a2b0d}.floor-tab b{display:block;font-size:10px;font-weight:650}.floor-tab span{font-size:9px;color:#929893}.floor-tab.active{border-color:#b7b0e1;background:#f2f0ff}.rightpanel{background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;min-width:0;z-index:3}.righthead{height:68px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.righthead h2{font-size:13px;margin:0;font-weight:700}.righthead span{font-size:9px;color:#929893}.sectionlabel{padding:15px 15px 7px;font-size:9px;letter-spacing:1.2px;font-weight:750;color:#969b97}.team{padding:0 9px;display:flex;flex-direction:column;gap:3px;overflow:auto}.member{display:flex;align-items:center;gap:9px;border:1px solid transparent;background:transparent;border-radius:9px;padding:8px 7px;text-align:left;width:100%;min-height:52px}.member:hover,.member.selected{background:#f6f5f1;border-color:#ebe9e1}.avatar{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff;font-size:9px;font-weight:750;box-shadow:inset 0 -3px 0 #0002}.membertext{min-width:0;flex:1}.membertext b{display:block;font-size:10px;font-weight:650}.membertext small{display:block;color:#9a9f9b;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.status{font-size:8px;color:#4f9873;white-space:nowrap}.detail{margin:12px 12px 0;padding:12px;border:1px solid #eae9e2;border-radius:9px;background:#fbfaf7;min-height:92px}.detail b{font-size:11px}.detail p{font-size:9px;line-height:1.5;color:#818984;margin:5px 0 0}.activity{margin-top:auto;border-top:1px solid var(--line);padding:13px 15px 17px}.activity h3{margin:0 0 9px;font-size:9px;letter-spacing:1.2px;color:#929893}.activity p{font-size:9px;color:#777f7a;line-height:1.55;margin:5px 0}.activity strong{color:#3a4240}.tooltip{position:absolute;display:none;pointer-events:none;background:#222d2b;color:#fff;padding:6px 9px;border-radius:6px;font-size:10px;z-index:5;white-space:nowrap;box-shadow:0 4px 15px #0002}.toast{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:#263a36;color:white;padding:8px 13px;border-radius:7px;font-size:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+.passport-backdrop{position:absolute;inset:0;background:rgba(25,34,32,.42);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:20;padding:18px}
+.passport-backdrop.open{display:flex}
+.passport{width:min(560px,96%);max-height:92%;overflow:auto;background:#fbfaf6;border:1px solid #fff;border-radius:15px;box-shadow:0 22px 70px #17211f55;position:relative}
+.passport-top{background:#263a36;color:#fff;padding:17px 20px;display:flex;align-items:center;justify-content:space-between}
+.passport-top small{display:block;color:#b9c9bf;font-size:9px;letter-spacing:1.6px;font-weight:700}
+.passport-top h2{margin:3px 0 0;font-size:18px}
+.passport-close{border:0;background:#ffffff20;color:#fff;width:32px;height:32px;border-radius:8px;font-size:19px}
+.passport-body{padding:18px 20px 20px}
+.passport-identity{display:flex;gap:16px;align-items:center;padding-bottom:16px;border-bottom:1px solid #e8e5dc}
+.passport-photo{width:104px;height:118px;object-fit:cover;border-radius:9px;border:4px solid #fff;box-shadow:0 2px 9px #20282020;background:#e8e5dc;image-rendering:pixelated}
+.passport-name{font-size:20px;font-weight:750;margin:0 0 3px}
+.passport-role{font-size:11px;color:#78817b}
+.passport-id{font-size:8px;letter-spacing:1.2px;color:#a0a49e;margin-top:10px}
+.passport-section{margin-top:16px}
+.passport-section h3{margin:0 0 8px;font-size:9px;letter-spacing:1.4px;color:#8b938d}
+.passport-task{background:#f0f2ec;border-left:3px solid var(--passport-color,#6f9184);padding:11px 12px;border-radius:7px;font-size:11px;line-height:1.55;color:#4b5650}
+.passport-plan{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+.passport-plan li{display:flex;gap:9px;align-items:flex-start;font-size:10px;color:#59635d;background:#fff;border:1px solid #eceae3;border-radius:7px;padding:8px 10px}
+.passport-plan li:before{content:'→';color:var(--passport-color,#6f9184);font-weight:800}
+.passport-plan .done{color:#8a928c}.passport-plan .done:before{content:'✓'}
+.passport-footer{display:flex;justify-content:space-between;gap:10px;margin-top:15px;color:#9aa099;font-size:8px}
+@media(max-width:500px){.passport-body{padding:14px}.passport-photo{width:82px;height:98px}.passport-name{font-size:17px}}
 @media(max-width:900px){.app{grid-template-columns:56px minmax(0,1fr) 205px}.righthead{padding:0 11px}.topbar{padding:0 16px}.floor-tabs{transform:scale(.88);transform-origin:left bottom}}
 @media(max-width:650px){html,body{overflow:auto}.app{height:auto;min-height:100vh;grid-template-columns:48px minmax(0,1fr)}.sidebar{grid-row:1 / span 2;padding:12px 4px}.nav button{width:39px;height:39px}.workspace{height:76vh;min-height:540px}.rightpanel{grid-column:2;border-left:0;border-top:1px solid var(--line)}.righthead{height:48px}.team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:210px}.activity{margin-top:8px}.topbar{height:58px}.heading h1{font-size:16px}.topright{gap:8px}.floor-tabs{left:7px;bottom:7px;transform:scale(.72);transform-origin:left bottom}.scene-tools{top:8px;right:8px}}
 </style>
@@ -30,6 +52,17 @@ button{font:inherit;color:inherit;cursor:pointer}.app{height:100vh;display:grid;
   <div class="scene-tools"><button id="zoomIn" title="Inzoomen">＋</button><button id="zoomOut" title="Uitzoomen">−</button><button id="resetView" title="Reset beeld">⟳</button></div>
   <div class="floor-tabs"><div class="floor-tab active"><b>Gelijkvloers · Bureau</b><span>7 medewerkers · 4 aparte ruimtes</span></div><div class="floor-tab"><b>Vergaderruimte</b><span>2 taken · 1 bespreking</span></div><div class="floor-tab"><b>Ontspanningsruimte</b><span>Pauzeruimte</span></div></div>
   <div class="tooltip" id="tooltip"></div><div class="toast" id="toast"></div>
+  <div class="passport-backdrop" id="passportBackdrop" role="dialog" aria-modal="true" aria-labelledby="passportName">
+   <article class="passport">
+    <header class="passport-top"><div><small>BRUYENNE PRODUCTIONS · PERSONEELSDOSSIER</small><h2>Medewerkerspaspoort</h2></div><button class="passport-close" id="passportClose" aria-label="Sluiten">×</button></header>
+    <div class="passport-body">
+     <div class="passport-identity"><canvas class="passport-photo" id="passportPhoto" width="104" height="118"></canvas><div><h3 class="passport-name" id="passportName"></h3><div class="passport-role" id="passportRole"></div><div class="passport-id" id="passportId"></div></div></div>
+     <section class="passport-section"><h3>HUIDIGE OPDRACHT</h3><div class="passport-task" id="passportTask"></div></section>
+     <section class="passport-section"><h3>OP DE PLANNING</h3><ul class="passport-plan" id="passportPlan"></ul></section>
+     <div class="passport-footer"><span>THE OFFICE · INTERN TEAMOVERZICHT</span><span id="passportStatus">● AAN HET WERK</span></div>
+    </div>
+   </article>
+  </div>
  </section>
 </main>
 <aside class="rightpanel">
@@ -44,13 +77,13 @@ button{font:inherit;color:inherit;cursor:pointer}.app{height:100vh;display:grid;
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
 const people=[
- {name:'Maya',role:'Marketing Manager',initials:'MY',task:'Bewaakt de marketingstrategie, campagnes en positionering.',shirt:0xb76f50,hair:0x49332b,skin:0xd9a77f,trousers:0x344653,desk:[-7.4,-5.0]},
- {name:'Sophie',role:'Social Media Operations',initials:'SP',task:'Maakt posts, schrijft captions, plant content en bereidt publicaties voor. Publiceert pas na goedkeuring.',shirt:0x6f9184,hair:0x382d2a,skin:0xe9bd98,trousers:0x35485a,desk:[-4.5,-5.0]},
- {name:'Charlie',role:'Content Creator',initials:'CH',task:'Bedenkt formats, schrijft teksten en werkt contentideeën uit.',shirt:0x7187a2,hair:0x554237,skin:0xd9a77f,trousers:0x3c494b,desk:[3.3,2.0]},
- {name:'Daisy',role:'Design Director',initials:'DY',task:'Ontwikkelt visuele concepten, social visuals en campagnedesigns.',shirt:0xb47c89,hair:0x282b35,skin:0xd49d7a,trousers:0x41445a,desk:[7.0,2.0]},
- {name:'Alex',role:'Analytics Analyst',initials:'AX',task:'Volgt bereik en interactie op en maakt rapportages.',shirt:0x879a68,hair:0x342d2a,skin:0xc99570,trousers:0x344c49,desk:[-7.4,-1.8]},
- {name:'Parker',role:'Project Planner',initials:'PK',task:'Verdeelt opdrachten, bewaakt deadlines en houdt de planning overzichtelijk.',shirt:0xb29b69,hair:0x67523d,skin:0xd7a982,trousers:0x45515a,desk:[-4.5,-1.8]},
- {name:'Cameron',role:'Community Manager',initials:'CM',task:'Volgt reacties en berichten op en signaleert vragen of kansen.',shirt:0x648b92,hair:0x3d3431,skin:0xd2a17d,trousers:0x394b55,desk:[7.0,4.7]}
+ {name:'Maya',role:'Marketing Manager',initials:'MY',plan:plan:['Campagnekalender voor Q1 controleren','Nieuwe campagnebriefing voorbereiden','Weekplanning met Sophie afstemmen'],task:'Bewaakt de marketingstrategie, campagnes en positionering.',shirt:0xb76f50,hair:0x49332b,skin:0xd9a77f,trousers:0x344653,desk:[-7.4,-5.0]},
+ {name:'Sophie',role:'Social Media Operations',initials:'SP',plan:plan:['Contentideeën omzetten naar posts','Captions schrijven en visuals verzamelen','Publicaties klaarzetten voor goedkeuring'],task:'Maakt posts, schrijft captions, plant content en bereidt publicaties voor. Publiceert pas na goedkeuring.',shirt:0x6f9184,hair:0x382d2a,skin:0xe9bd98,trousers:0x35485a,desk:[-4.5,-5.0]},
+ {name:'Charlie',role:'Content Creator',initials:'CH',plan:plan:['Nieuwe videoformats uitwerken','Script voor de volgende campagne schrijven','Opnames voorbereiden met Daisy'],task:'Bedenkt formats, schrijft teksten en werkt contentideeën uit.',shirt:0x7187a2,hair:0x554237,skin:0xd9a77f,trousers:0x3c494b,desk:[3.3,2.0]},
+ {name:'Daisy',role:'Design Director',initials:'DY',plan:plan:['Visuele stijl voor de campagne bepalen','Social templates ontwerpen','Feedbackronde met Charlie verwerken'],task:'Ontwikkelt visuele concepten, social visuals en campagnedesigns.',shirt:0xb47c89,hair:0x282b35,skin:0xd49d7a,trousers:0x41445a,desk:[7.0,2.0]},
+ {name:'Alex',role:'Analytics Analyst',initials:'AX',plan:plan:['Resultaten van recente posts analyseren','Engagementcijfers bundelen','Korte prestatierapportage opstellen'],task:'Volgt bereik en interactie op en maakt rapportages.',shirt:0x879a68,hair:0x342d2a,skin:0xc99570,trousers:0x344c49,desk:[-7.4,-1.8]},
+ {name:'Parker',role:'Project Planner',initials:'PK',plan:plan:['Taken verdelen over het team','Deadlines en campagnekalender bijwerken','Volgende teammeeting voorbereiden'],task:'Verdeelt opdrachten, bewaakt deadlines en houdt de planning overzichtelijk.',shirt:0xb29b69,hair:0x67523d,skin:0xd7a982,trousers:0x45515a,desk:[-4.5,-1.8]},
+ {name:'Cameron',role:'Community Manager',initials:'CM',plan:plan:['Nieuwe reacties en DM’s opvolgen','Veelgestelde vragen verzamelen','Community-inzichten delen met Maya'],task:'Volgt reacties en berichten op en signaleert vragen of kansen.',shirt:0x648b92,hair:0x3d3431,skin:0xd2a17d,trousers:0x394b55,desk:[7.0,4.7]}
 ];
 const canvas=document.getElementById('officeCanvas'),stage=document.getElementById('stage');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
@@ -164,7 +197,34 @@ for(const [x,z] of deskPositions){cylinder(world,x+.62,1.2,z+.12,.09,.09,.16,mat
 cylinder(world,6.8,3.3,-4.92,.34,.34,.08,mat(0xf3eddb),24).rotation.x=Math.PI/2;
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),tooltip=document.getElementById('tooltip'),detail=document.getElementById('detail'),team=document.getElementById('team');
 let selected=null,zoom=1;
-function select(p){selected=p;document.querySelectorAll('.member').forEach(el=>el.classList.toggle('selected',el.dataset.name===p.name));detail.innerHTML='<b>'+p.name+' · '+p.role+'</b><p>'+p.task+'</p>';agents.forEach(a=>{const s=a.children[a.children.length-1];s.material.opacity=a.userData.person===p?1:.8})}
+function drawPassportPortrait(p){
+ const c=document.getElementById('passportPhoto'),ctx=c.getContext('2d');
+ const hex=n=>'#'+n.toString(16).padStart(6,'0');
+ ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='#d9ded5';ctx.fillRect(0,0,c.width,c.height);
+ ctx.fillStyle=hex(p.shirt);ctx.fillRect(0,78,104,40);
+ ctx.fillStyle=hex(p.skin);ctx.fillRect(29,34,46,49);
+ ctx.fillStyle=hex(p.hair);ctx.fillRect(25,23,54,22);ctx.fillRect(25,34,9,24);ctx.fillRect(70,34,9,24);
+ ctx.fillStyle='#28302e';ctx.fillRect(39,51,5,5);ctx.fillRect(61,51,5,5);
+ ctx.fillStyle='#fff';ctx.fillRect(48,83,8,14);
+ ctx.fillStyle='#263a36';ctx.fillRect(0,105,104,13);
+}
+function openPassport(p){
+ document.getElementById('passportName').textContent=p.name;
+ document.getElementById('passportRole').textContent=p.role;
+ document.getElementById('passportId').textContent='BP · TEAMLID '+p.initials;
+ document.getElementById('passportTask').textContent=p.task;
+ document.getElementById('passportStatus').textContent='● AAN HET WERK';
+ const list=document.getElementById('passportPlan');list.replaceChildren();
+ (p.plan||[]).forEach((item,i)=>{const li=document.createElement('li');li.textContent=item;list.appendChild(li)});
+ document.querySelector('.passport').style.setProperty('--passport-color','#'+p.shirt.toString(16).padStart(6,'0'));
+ drawPassportPortrait(p);
+ document.getElementById('passportBackdrop').classList.add('open');
+}
+function closePassport(){document.getElementById('passportBackdrop').classList.remove('open')}
+function select(p){selected=p;document.querySelectorAll('.member').forEach(el=>el.classList.toggle('selected',el.dataset.name===p.name));detail.innerHTML='<b>'+p.name+' · '+p.role+'</b><p>'+p.task+'</p>';agents.forEach(a=>{const s=a.children[a.children.length-1];s.material.opacity=a.userData.person===p?1:.8});openPassport(p)}
+document.getElementById('passportClose').addEventListener('click',closePassport);
+document.getElementById('passportBackdrop').addEventListener('click',e=>{if(e.target.id==='passportBackdrop')closePassport()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePassport()});
 people.forEach(p=>{const b=document.createElement('button');b.className='member';b.dataset.name=p.name;b.innerHTML='<span class="avatar" style="background:#'+p.shirt.toString(16)+'">'+p.initials+'</span><span class="membertext"><b>'+p.name+'</b><small>'+p.role+'</small></span><span class="status">● Werkt</span>';b.addEventListener('click',()=>select(p));team.appendChild(b)});
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);const aspect=w/h;const view=15.8/zoom;camera.left=-view*aspect/2;camera.right=view*aspect/2;camera.top=view/2;camera.bottom=-view/2;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);resize();
