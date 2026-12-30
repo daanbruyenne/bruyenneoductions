@@ -1,10 +1,17 @@
 name: Validate and sync Apps Script source
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'backend/apps-script/**'
+      - '.github/workflows/deploy-apps-script.yml'
   workflow_dispatch:
 
 jobs:
-  validate-and-sync:
+  validate:
+    name: Validate source
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -28,6 +35,20 @@ jobs:
             node --check "$file"
           done
           node -e "JSON.parse(require('fs').readFileSync('backend/apps-script/appsscript.json', 'utf8')); console.log('Manifest JSON is valid.')"
+
+  sync:
+    name: Push source to Apps Script
+    if: github.event_name == 'workflow_dispatch'
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
 
       - name: Install clasp
         run: npm install --global @google/clasp
