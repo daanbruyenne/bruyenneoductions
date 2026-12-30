@@ -186,11 +186,11 @@ function handleNewsletterDraftEdit_(event) {
         const token = makeUnsubscribeToken_(email);
         const unsubscribeUrl = baseUrl + '?action=unsubscribe&email=' +
           encodeURIComponent(email) + '&token=' + encodeURIComponent(token);
-        const safeNewsletter = escapeHtml_(newsletter).replace(/\\n/g, '<br>');
+        const safeNewsletter = escapeHtml_(newsletter).replace(/\n/g, '<br>');
         MailApp.sendEmail({
           to: email,
           subject: 'De kwartaalupdate van Bruyenne Productions',
-          body: newsletter + '\\n\\nWil je geen nieuwsbriefupdates meer ontvangen? Schrijf je uit via: ' + unsubscribeUrl,
+          body: newsletter + '\n\nWil je geen nieuwsbriefupdates meer ontvangen? Schrijf je uit via: ' + unsubscribeUrl,
           htmlBody: '<div style="font:15px Arial,sans-serif;line-height:1.6">' +
             '<div>' + safeNewsletter + '</div>' +
             '<hr><p style="font-size:12px;color:#666">Wil je geen nieuwsbriefupdates meer ontvangen? ' +
