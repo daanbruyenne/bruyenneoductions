@@ -7,7 +7,7 @@ function sendRequestEmails_(request) {
     'Telefoon: ' + (request.phone || '—'), 'Dienst / formule: ' + (request.service || '—'),
     'Budget: ' + (request.budget || '—'), '', 'Bericht:', request.message || '—'
   ].join('\n');
-  MailApp.sendEmail(BP_CONFIG.ADMIN_EMAIL, subject, body);
+  MailApp.sendEmail({ to: BP_CONFIG.ADMIN_EMAILS.join(','), subject: subject, body: body, name: 'Bruyenne Productions' });
   MailApp.sendEmail({
     to: request.email,
     subject: 'We hebben je aanvraag ontvangen — Bruyenne Productions',
@@ -19,6 +19,12 @@ function sendRequestEmails_(request) {
     ].join('\n'),
     name: 'Bruyenne Productions'
   });
+}
+
+function sendNewsletterAdminNotification_(email) {
+  const subject = '[Bruyenne Productions] Nieuwe nieuwsbriefinschrijving';
+  const body = 'Er is een nieuwe nieuwsbriefinschrijving ontvangen via de website.\\n\\nE-mailadres: ' + email;
+  MailApp.sendEmail({ to: BP_CONFIG.ADMIN_EMAILS.join(','), subject: subject, body: body, name: 'Bruyenne Productions' });
 }
 
 function sendNewsletterConfirmation_(email) {
