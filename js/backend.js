@@ -7,7 +7,7 @@ window.BPBackend = {
     if (!this.endpoint) {
       return {
         ok: false,
-        message: "Dit formulier is nog niet actief. Neem voorlopig rechtstreeks contact op via bruyenneproductions@gmail.com."
+        message: "De online verwerking is momenteel niet bereikbaar. Probeer het later opnieuw of mail naar bruyenneproductions@gmail.com."
       };
     }
 
