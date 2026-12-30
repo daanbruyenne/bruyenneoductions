@@ -375,14 +375,15 @@ function updateSimulation(now,dt){
   if(data.path.length && data.waypoint<data.path.length){
    const point=data.path[data.waypoint];
    const dx=point.x-a.position.x,dz=point.z-a.position.z,dist=Math.hypot(dx,dz);
-   const desired=Math.min(.085,Math.max(.052,dist*.18));
-   data.speed+=(desired-data.speed)*Math.min(1,dt*10);
+   // Snelle, vloeiende zweefbeweging: geen zichtbare wandelpas of schokkerige versnelling.
+   const desired=Math.min(.24,Math.max(.17,dist*.72));
+   data.speed+=(desired-data.speed)*Math.min(1,dt*8);
    const step=Math.min(dist,data.speed*dt);
-   if(dist>.035){
+   if(dist>.025){
     a.position.x+=dx/dist*step;a.position.z+=dz/dist*step;
     const face=Math.atan2(dx,dz);
     let diff=((face-a.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
-    a.rotation.y+=diff*Math.min(1,dt*12);
+    a.rotation.y+=diff*Math.min(1,dt*9);
     moving=true;
    }else{
     a.position.x=point.x;a.position.z=point.z;data.waypoint++;
@@ -390,19 +391,17 @@ function updateSimulation(now,dt){
    }
   }else{
    data.speed=0;
-   // Idle micro-movements: small shifts and turns, not rigid frozen poses.
    const idle=Math.sin(now/850+data.idleOffset)*.018;
    a.rotation.y=data.baseRotationY+idle;
   }
-  const gait=moving?Math.sin(now/72+i)*.105:Math.sin(now/410+i)*.012;
-  a.position.y=moving?Math.abs(Math.sin(now/78+i))*.065:Math.sin(now/360+i*.9)*.012;
-  // Gentle body/arm/leg motion while walking.
-  if(a.children[0])a.children[0].rotation.x=moving?gait*.35:0;
-  if(a.children[4])a.children[4].rotation.x=moving?gait:0;
-  if(a.children[5])a.children[5].rotation.x=moving?-gait:0;
-  if(a.children[6])a.children[6].rotation.x=moving?-gait:0;
-  if(a.children[7])a.children[7].rotation.x=moving?gait:0;
-  data.mode=moving?'walking':phase.name;
+  // Subtiele zweefanimatie tijdens verplaatsing en rust.
+  a.position.y=moving?.11+Math.sin(now/145+i*.8)*.035:Math.sin(now/520+i*.9)*.025;
+  if(a.children[0])a.children[0].rotation.x=0;
+  if(a.children[4])a.children[4].rotation.x=0;
+  if(a.children[5])a.children[5].rotation.x=0;
+  if(a.children[6])a.children[6].rotation.x=0;
+  if(a.children[7])a.children[7].rotation.x=0;
+  data.mode=moving?'gliding':phase.name;
  });
 }
 const clock=new THREE.Clock();let previousFrame=performance.now();function animate(){requestAnimationFrame(animate);const now=performance.now(),dt=Math.min(.05,(now-previousFrame)/1000);previousFrame=now;updateSimulation(now,dt);renderer.render(scene,camera)}animate();
