@@ -3,6 +3,7 @@ function doPost(e) {
     const data = parsePayload_(e);
     const action = cleanText_(data.action, 40).toLowerCase();
     if (action === 'unsubscribe') return handleUnsubscribePost_(data);
+    if (action === 'confirm-newsletter') return handleNewsletterConfirmationPost_(data);
     const type = cleanText_(data.type, 40).toLowerCase();
     if (cleanText_(data.website, 200)) return jsonResponse_({ ok: true });
     if (type === 'newsletter') return handleNewsletter_(data);
@@ -20,6 +21,7 @@ function doGet(e) {
   try {
     const params = e && e.parameter ? e.parameter : {};
     if (cleanText_(params.action, 40) === 'unsubscribe') return renderUnsubscribeConfirmation_(params);
+    if (cleanText_(params.action, 40) === 'confirm-newsletter') return renderNewsletterConfirmation_(params);
     if (cleanText_(params.page, 40) === 'newsletter-admin') {
       return HtmlService.createHtmlOutputFromFile('NewsletterAdmin')
         .setTitle('Bruyenne Productions — Nieuwsbriefbeheer')
@@ -77,28 +79,44 @@ function handleNewsletter_(data) {
   if (data.consent !== true && String(data.consent).toLowerCase() !== 'true' && String(data.consent) !== 'on') {
     throw new Error('Toestemming voor de nieuwsbrief ontbreekt.');
   }
+
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   let alreadyActive = false;
+  let alreadyPending = false;
   try {
     const sheet = getDatabase_().getSheetByName(BP_CONFIG.SHEETS.NEWSLETTER);
     if (!sheet) throw new Error('Database niet ingesteld. Voer eerst setupBackend uit.');
     const values = sheet.getDataRange().getValues();
     for (let i = 1; i < values.length; i++) {
-      if (String(values[i][1]).trim().toLowerCase() === email && String(values[i][3]) === 'Actief') {
-        alreadyActive = true; break;
+      if (String(values[i][1]).trim().toLowerCase() === email) {
+        const status = String(values[i][3] || '').trim();
+        if (status === 'Actief') alreadyActive = true;
+        if (status === 'In afwachting') alreadyPending = true;
       }
     }
-    if (!alreadyActive) sheet.appendRow([new Date(), safeCell_(email), 'Ja', 'Actief', '']);
-  } finally { lock.releaseLock(); }
+    if (!alreadyActive && !alreadyPending) {
+      sheet.appendRow([new Date(), safeCell_(email), 'Ja', 'In afwachting', '', '']);
+    }
+  } finally {
+    lock.releaseLock();
+  }
+
   if (!alreadyActive) {
     try {
-      sendNewsletterConfirmation_(email);
-      sendNewsletterAdminNotification_(email);
-      logEvent_('NEWSLETTER', 'OK', email);
-    } catch (mailError) { logEvent_('NEWSLETTER', 'STORED_EMAIL_ERROR', mailError.message); }
+      sendNewsletterDoubleOptInEmail_(email);
+      logEvent_('NEWSLETTER', 'CONFIRMATION_SENT', email);
+    } catch (mailError) {
+      logEvent_('NEWSLETTER', 'CONFIRMATION_EMAIL_ERROR', email + ' — ' + mailError.message);
+      throw new Error('De bevestigingsmail kon niet worden verzonden. Probeer later opnieuw.');
+    }
   }
-  return jsonResponse_({ ok: true, message: alreadyActive ? 'Dit e-mailadres is al ingeschreven.' : 'Inschrijving ontvangen.' });
+  return jsonResponse_({
+    ok: true,
+    message: alreadyActive
+      ? 'Dit e-mailadres is al ingeschreven.'
+      : 'Controleer je mailbox en bevestig je e-mailadres.'
+  });
 }
 
 function enforceRateLimit_(scope, identifier, limit, windowSeconds) {
@@ -120,6 +138,99 @@ function enforceRateLimit_(scope, identifier, limit, windowSeconds) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function makeNewsletterConfirmationToken_(email, timestamp) {
+  const secret = PropertiesService.getScriptProperties().getProperty('BP_UNSUBSCRIBE_SECRET');
+  if (!secret) throw new Error('Bevestigingsfunctie is nog niet ingesteld.');
+  const payload = email.toLowerCase() + '|' + String(timestamp);
+  const bytes = Utilities.computeHmacSha256Signature(payload, secret);
+  return Utilities.base64EncodeWebSafe(bytes).replace(/=+$/, '');
+}
+
+function isValidNewsletterConfirmation_(email, timestamp, token) {
+  const issued = Number(timestamp);
+  const now = Date.now();
+  const maxAge = 48 * 60 * 60 * 1000;
+  if (!issued || issued > now + 5 * 60 * 1000 || now - issued > maxAge) return false;
+  return !!token && constantTimeEquals_(
+    String(token),
+    makeNewsletterConfirmationToken_(email, String(timestamp))
+  );
+}
+
+function renderNewsletterConfirmation_(params) {
+  let email;
+  try { email = cleanEmail_(params.email); }
+  catch (err) { return HtmlService.createHtmlOutput('Deze bevestigingslink is ongeldig.'); }
+  const timestamp = cleanText_(params.ts, 20);
+  const token = cleanText_(params.token, 200);
+  if (!isValidNewsletterConfirmation_(email, timestamp, token)) {
+    return HtmlService.createHtmlOutput('Deze bevestigingslink is ongeldig of verlopen. Vraag een nieuwe inschrijvingsmail aan via de website.');
+  }
+  const actionUrl = ScriptApp.getService().getUrl();
+  return HtmlService.createHtmlOutput(
+    '<main style="font:16px Arial,sans-serif;max-width:560px;margin:12vh auto;padding:24px">' +
+    '<h1>Bevestig je inschrijving</h1>' +
+    '<p>Bevestig dat je nieuwsbriefupdates van Bruyenne Productions wilt ontvangen op <strong>' + escapeHtml_(email) + '</strong>.</p>' +
+    '<form method="post" target="_top" action="' + escapeHtml_(actionUrl) + '">' +
+    '<input type="hidden" name="action" value="confirm-newsletter">' +
+    '<input type="hidden" name="email" value="' + escapeHtml_(email) + '">' +
+    '<input type="hidden" name="ts" value="' + escapeHtml_(timestamp) + '">' +
+    '<input type="hidden" name="token" value="' + escapeHtml_(token) + '">' +
+    '<button type="submit" style="padding:12px 18px;cursor:pointer">Bevestig inschrijving</button>' +
+    '</form></main>'
+  );
+}
+
+function handleNewsletterConfirmationPost_(data) {
+  let email;
+  try { email = cleanEmail_(data.email); }
+  catch (err) { return HtmlService.createHtmlOutput('Deze bevestigingslink is ongeldig.'); }
+  const timestamp = cleanText_(data.ts, 20);
+  const token = cleanText_(data.token, 200);
+  if (!isValidNewsletterConfirmation_(email, timestamp, token)) {
+    return HtmlService.createHtmlOutput('Deze bevestigingslink is ongeldig of verlopen. Vraag een nieuwe inschrijvingsmail aan via de website.');
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  let confirmed = false;
+  try {
+    const sheet = getDatabase_().getSheetByName(BP_CONFIG.SHEETS.NEWSLETTER);
+    if (!sheet) return HtmlService.createHtmlOutput('De nieuwsbriefadministratie is momenteel niet beschikbaar.');
+    const values = sheet.getDataRange().getValues();
+    const confirmedCol = BP_CONFIG.NEWSLETTER_HEADERS.indexOf('Bevestigd op') + 1;
+    for (let i = values.length - 1; i >= 1; i--) {
+      if (String(values[i][1]).trim().toLowerCase() === email &&
+          String(values[i][3] || '').trim() === 'In afwachting') {
+        sheet.getRange(i + 1, 4).setValue('Actief');
+        if (confirmedCol > 0) sheet.getRange(i + 1, confirmedCol).setValue(new Date());
+        confirmed = true;
+        break;
+      }
+    }
+  } finally {
+    lock.releaseLock();
+  }
+
+  if (confirmed) {
+    try { sendNewsletterAdminNotification_(email); }
+    catch (err) { logEvent_('NEWSLETTER', 'ADMIN_NOTIFICATION_ERROR', email + ' — ' + err.message); }
+    logEvent_('NEWSLETTER', 'CONFIRMED', email);
+    return HtmlService.createHtmlOutput('<main style="font:16px Arial,sans-serif;max-width:560px;margin:12vh auto;padding:24px"><h1>Je inschrijving is bevestigd</h1><p>Je ontvangt voortaan de nieuwsbriefupdates van Bruyenne Productions. Je kan je op elk moment uitschrijven via de link in elke nieuwsbrief.</p></main>');
+  }
+
+  const existing = getDatabase_().getSheetByName(BP_CONFIG.SHEETS.NEWSLETTER).getDataRange().getValues();
+  const active = existing.slice(1).some(function(row) {
+    return String(row[1]).trim().toLowerCase() === email && String(row[3] || '').trim() === 'Actief';
+  });
+  return HtmlService.createHtmlOutput(
+    '<main style="font:16px Arial,sans-serif;max-width:560px;margin:12vh auto;padding:24px"><h1>' +
+    (active ? 'Je inschrijving is al bevestigd' : 'Geen openstaande inschrijving gevonden') +
+    '</h1><p>' + (active ? 'Je ontvangt de nieuwsbriefupdates al.' : 'Vraag via de website een nieuwe bevestigingsmail aan.') +
+    '</p></main>'
+  );
 }
 
 function makeUnsubscribeToken_(email) {
