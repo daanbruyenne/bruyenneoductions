@@ -21,6 +21,36 @@ function sendRequestEmails_(request) {
   });
 }
 
+function sendNewsletterDoubleOptInEmail_(email) {
+  const baseUrl = ScriptApp.getService().getUrl();
+  const timestamp = String(Date.now());
+  const token = makeNewsletterConfirmationToken_(email, timestamp);
+  const confirmationUrl = baseUrl + '?action=confirm-newsletter&email=' +
+    encodeURIComponent(email) + '&ts=' + encodeURIComponent(timestamp) +
+    '&token=' + encodeURIComponent(token);
+  MailApp.sendEmail({
+    to: email,
+    subject: 'Bevestig je nieuwsbriefinschrijving — Bruyenne Productions',
+    body: [
+      'Bedankt voor je interesse in Bruyenne Productions.',
+      '',
+      'Bevestig je e-mailadres via deze link (48 uur geldig):',
+      confirmationUrl,
+      '',
+      'Je wordt pas ingeschreven nadat je op de bevestigingspagina op “Bevestig inschrijving” klikt.',
+      'Heb je je niet zelf ingeschreven? Dan kan je deze e-mail negeren.',
+      '',
+      'Bruyenne Productions'
+    ].join('\\n'),
+    htmlBody: '<p>Bedankt voor je interesse in Bruyenne Productions.</p>' +
+      '<p><a href="' + confirmationUrl + '">Bevestig mijn inschrijving</a></p>' +
+      '<p>Deze link is 48 uur geldig. Je wordt pas ingeschreven nadat je de bevestiging afrondt.</p>' +
+      '<p>Heb je je niet zelf ingeschreven? Dan kan je deze e-mail negeren.</p>' +
+      '<p>Bruyenne Productions</p>',
+    name: 'Bruyenne Productions'
+  });
+}
+
 function sendNewsletterAdminNotification_(email) {
   const subject = '[Bruyenne Productions] Nieuwe nieuwsbriefinschrijving';
   const body = 'Er is een nieuwe nieuwsbriefinschrijving ontvangen via de website.\n\nE-mailadres: ' + email;
