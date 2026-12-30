@@ -81,9 +81,9 @@ const people=[
  {name:'Sophie',role:'Social Media Operations',initials:'SP',plan:['Contentideeën omzetten naar posts','Captions schrijven en visuals verzamelen','Publicaties klaarzetten voor goedkeuring'],task:'Maakt posts, schrijft captions, plant content en bereidt publicaties voor. Publiceert pas na goedkeuring.',photoIndex:1,shirt:0x6f9184,hair:0x382d2a,skin:0xe9bd98,trousers:0x35485a,desk:[-4.5,-5.0]},
  {name:'Charlie',role:'Content Creator',initials:'CH',plan:['Nieuwe videoformats uitwerken','Script voor de volgende campagne schrijven','Opnames voorbereiden met Daisy'],task:'Bedenkt formats, schrijft teksten en werkt contentideeën uit.',photoIndex:2,shirt:0x7187a2,hair:0x554237,skin:0xd9a77f,trousers:0x3c494b,desk:[3.3,2.0]},
  {name:'Daisy',role:'Design Director',initials:'DY',plan:['Visuele stijl voor de campagne bepalen','Social templates ontwerpen','Feedbackronde met Charlie verwerken'],task:'Ontwikkelt visuele concepten, social visuals en campagnedesigns.',photoIndex:3,shirt:0xb47c89,hair:0x282b35,skin:0xd49d7a,trousers:0x41445a,desk:[7.0,2.0]},
- {name:'Alex',role:'Analytics Analyst',initials:'AX',plan:['Resultaten van recente posts analyseren','Engagementcijfers bundelen','Korte prestatierapportage opstellen'],task:'Volgt bereik en interactie op en maakt rapportages.',photoIndex:4,shirt:0x879a68,hair:0x342d2a,skin:0xc99570,trousers:0x344c49,desk:[-7.4,-1.8]},
- {name:'Parker',role:'Project Planner',initials:'PK',plan:['Taken verdelen over het team','Deadlines en campagnekalender bijwerken','Volgende teammeeting voorbereiden'],task:'Verdeelt opdrachten, bewaakt deadlines en houdt de planning overzichtelijk.',photoIndex:5,shirt:0xb29b69,hair:0x67523d,skin:0xd7a982,trousers:0x45515a,desk:[-4.5,-1.8]},
- {name:'Cameron',role:'Community Manager',initials:'CM',plan:['Nieuwe reacties en DM’s opvolgen','Veelgestelde vragen verzamelen','Community-inzichten delen met Maya'],task:'Volgt reacties en berichten op en signaleert vragen of kansen.',photoIndex:6,shirt:0x648b92,hair:0x3d3431,skin:0xd2a17d,trousers:0x394b55,desk:[7.0,4.7]}
+ {name:'Alex',role:'Analytics Analyst',initials:'AX',plan:['Resultaten van recente posts analyseren','Engagementcijfers bundelen','Korte prestatierapportage opstellen'],task:'Volgt bereik en interactie op en maakt rapportages.',photoIndex:4,photoFile:'./assets/alex.webp',shirt:0x879a68,hair:0x342d2a,skin:0xc99570,trousers:0x344c49,desk:[-7.4,-1.8]},
+ {name:'Parker',role:'Project Planner',initials:'PK',plan:['Taken verdelen over het team','Deadlines en campagnekalender bijwerken','Volgende teammeeting voorbereiden'],task:'Verdeelt opdrachten, bewaakt deadlines en houdt de planning overzichtelijk.',photoIndex:5,photoFile:'./assets/parker.webp',shirt:0xb29b69,hair:0x67523d,skin:0xd7a982,trousers:0x45515a,desk:[-4.5,-1.8]},
+ {name:'Cameron',role:'Community Manager',initials:'CM',plan:['Nieuwe reacties en DM’s opvolgen','Veelgestelde vragen verzamelen','Community-inzichten delen met Maya'],task:'Volgt reacties en berichten op en signaleert vragen of kansen.',photoIndex:6,photoFile:'./assets/cameron.webp',shirt:0x648b92,hair:0x3d3431,skin:0xd2a17d,trousers:0x394b55,desk:[7.0,4.7]}
 ];
 const canvas=document.getElementById('officeCanvas'),stage=document.getElementById('stage');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
@@ -197,7 +197,7 @@ for(const [x,z] of deskPositions){cylinder(world,x+.62,1.2,z+.12,.09,.09,.16,mat
 cylinder(world,6.8,3.3,-4.92,.34,.34,.08,mat(0xf3eddb),24).rotation.x=Math.PI/2;
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),tooltip=document.getElementById('tooltip'),detail=document.getElementById('detail'),team=document.getElementById('team');
 let selected=null,zoom=1;
-function setPortrait(el,index){const x=index%4,y=Math.floor(index/4);el.style.backgroundImage='url(./assets/employee-portraits.webp)';el.style.backgroundSize='400% 200%';el.style.backgroundPosition=(x*100/3)+'% '+(y*100)+'%';el.style.backgroundRepeat='no-repeat';}
+function setPortrait(el,p){if(p.photoFile){el.style.backgroundImage='url('+p.photoFile+')';el.style.backgroundSize='cover';el.style.backgroundPosition='center';}else{const x=p.photoIndex%4,y=Math.floor(p.photoIndex/4);el.style.backgroundImage='url(./assets/employee-portraits.webp)';el.style.backgroundSize='400% 200%';el.style.backgroundPosition=(x*100/3)+'% '+(y*100)+'%';}el.style.backgroundRepeat='no-repeat';}
 function openPassport(p){
  document.getElementById('passportName').textContent=p.name;
  document.getElementById('passportRole').textContent=p.role;
@@ -207,7 +207,7 @@ function openPassport(p){
  const list=document.getElementById('passportPlan');list.replaceChildren();
  (p.plan||[]).forEach((item,i)=>{const li=document.createElement('li');li.textContent=item;list.appendChild(li)});
  document.querySelector('.passport').style.setProperty('--passport-color','#'+p.shirt.toString(16).padStart(6,'0'));
- setPortrait(document.getElementById('passportPhoto'),p.photoIndex);
+ setPortrait(document.getElementById('passportPhoto'),p);
  document.getElementById('passportBackdrop').classList.add('open');
 }
 function closePassport(){document.getElementById('passportBackdrop').classList.remove('open')}
@@ -215,7 +215,7 @@ function select(p){selected=p;document.querySelectorAll('.member').forEach(el=>e
 document.getElementById('passportClose').addEventListener('click',closePassport);
 document.getElementById('passportBackdrop').addEventListener('click',e=>{if(e.target.id==='passportBackdrop')closePassport()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePassport()});
-people.forEach(p=>{const b=document.createElement('button');b.className='member';b.dataset.name=p.name;b.innerHTML='<span class="avatar" style="background-image:url(./assets/employee-portraits.webp);background-size:400% 200%;background-position:'+(p.photoIndex%4*100/3)+'% '+(Math.floor(p.photoIndex/4)*100)+'%"></span><span class="membertext"><b>'+p.name+'</b><small>'+p.role+'</small></span><span class="status">● Werkt</span>';b.addEventListener('click',()=>select(p));team.appendChild(b)});
+people.forEach(p=>{const b=document.createElement('button');b.className='member';b.dataset.name=p.name;b.innerHTML='<span class="avatar" style="background-image:url('+(p.photoFile||'./assets/employee-portraits.webp')+');background-size:'+(p.photoFile?'cover':'400% 200%')+';background-position:'+(p.photoFile?'center':(p.photoIndex%4*100/3)+'% '+(Math.floor(p.photoIndex/4)*100)+'%')+'"></span><span class="membertext"><b>'+p.name+'</b><small>'+p.role+'</small></span><span class="status">● Werkt</span>';b.addEventListener('click',()=>select(p));team.appendChild(b)});
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);const aspect=w/h;const view=15.8/zoom;camera.left=-view*aspect/2;camera.right=view*aspect/2;camera.top=view/2;camera.bottom=-view/2;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);resize();
 const zoneRaycaster=new THREE.Raycaster();
