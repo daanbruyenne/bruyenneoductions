@@ -361,7 +361,9 @@ function updateSimulation(now,dt){
  agents.forEach((a,i)=>{
   const data=a.userData;
   if(data.phaseName!==phase.name){
+   const oldPhase=data.phaseName;
    data.phaseName=phase.name;
+   if(oldPhase)logActivity(people[i].name+' schakelt over naar '+phase.label.toLowerCase()+'.');
    data.phasePending=true;
    data.phaseEntered=now;
    data.phaseDelay=(phase.name==='collaboration'||phase.name==='meeting'||phase.name==='break')?phaseDelays[i]*1000:Math.random()*900;
@@ -375,7 +377,7 @@ function updateSimulation(now,dt){
   // De timing is per persoon willekeurig en ze blijven binnen hun eigen kantoorzone.
   if(phase.name==='work' && !data.phasePending && !data.path.length){
    if(data.wanderOut && data.wanderReturnAt && now>=data.wanderReturnAt){
-    routeTo(a,data.home,'work');data.wanderOut=false;data.wanderReturnAt=0;
+    routeTo(a,data.home,'work');logActivity(people[i].name+' keert terug naar de werkplek.');data.wanderOut=false;data.wanderReturnAt=0;
     data.nextWander=now+7000+Math.random()*14000;
    }else if(!data.wanderOut && now>=data.nextWander){
     const home=data.home;
@@ -386,6 +388,7 @@ function updateSimulation(now,dt){
     );
     routeTo(a,roam,'work');data.wanderOut=true;
     data.wanderReturnAt=now+3500+Math.random()*5000;
+    logActivity(people[i].name+' staat even op en verplaatst zich door het kantoor.');
    }
   }
   let moving=false;
@@ -424,7 +427,7 @@ function updateSimulation(now,dt){
   data.mode=moving?'gliding':phase.name;
  });
 }
-const clock=new THREE.Clock();let previousFrame=performance.now();function animate(){requestAnimationFrame(animate);const now=performance.now(),dt=Math.min(.05,(now-previousFrame)/1000);previousFrame=now;updateSimulation(now,dt);renderer.render(scene,camera)}animate();
+const clock=new THREE.Clock();let previousFrame=performance.now(),lastStatusRefresh=0;function animate(){requestAnimationFrame(animate);const now=performance.now(),dt=Math.min(.05,(now-previousFrame)/1000);previousFrame=now;updateSimulation(now,dt);if(now-lastStatusRefresh>500){refreshTeamStatuses();lastStatusRefresh=now;}renderer.render(scene,camera)}animate();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 </body></html>
