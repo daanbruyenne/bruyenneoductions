@@ -30,9 +30,15 @@ function sendNewsletterConfirmation_(email) {
     subject: 'Inschrijving ontvangen — Bruyenne Productions',
     body: [
       'Bedankt voor je interesse in Bruyenne Productions. Je inschrijving is geregistreerd.',
-      '', 'Wil je geen nieuwsbriefupdates meer ontvangen? Schrijf je uit via deze persoonlijke link:',
+      '', 'Wil je geen nieuwsbriefupdates meer ontvangen? Gebruik dan deze link:',
       unsubscribeUrl, '', 'Bruyenne Productions'
     ].join('\n'),
+    htmlBody: [
+      '<p>Bedankt voor je interesse in Bruyenne Productions. Je inschrijving is geregistreerd.</p>',
+      '<p>Wil je geen nieuwsbriefupdates meer ontvangen?</p>',
+      '<p><a href="' + unsubscribeUrl + '">Uitschrijven</a></p>',
+      '<p>Bruyenne Productions</p>'
+    ].join(''),
     name: 'Bruyenne Productions'
   });
 }
