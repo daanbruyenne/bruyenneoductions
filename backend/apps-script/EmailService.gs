@@ -23,7 +23,7 @@ function sendRequestEmails_(request) {
 
 function sendNewsletterAdminNotification_(email) {
   const subject = '[Bruyenne Productions] Nieuwe nieuwsbriefinschrijving';
-  const body = 'Er is een nieuwe nieuwsbriefinschrijving ontvangen via de website.\\n\\nE-mailadres: ' + email;
+  const body = 'Er is een nieuwe nieuwsbriefinschrijving ontvangen via de website.\n\nE-mailadres: ' + email;
   MailApp.sendEmail({ to: BP_CONFIG.ADMIN_EMAILS.join(','), subject: subject, body: body, name: 'Bruyenne Productions' });
 }
 
