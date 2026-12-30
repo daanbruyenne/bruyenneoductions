@@ -10,8 +10,11 @@ function setupBackend() {
   ensureSheet_(ss, BP_CONFIG.SHEETS.LOG, BP_CONFIG.LOG_HEADERS);
 
   const settings = ss.getSheetByName(BP_CONFIG.SHEETS.SETTINGS);
-  upsertSetting_(settings, 'Backendversie', BP_CONFIG.VERSION);
-  upsertSetting_(settings, 'Admin e-mail', BP_CONFIG.ADMIN_EMAIL);
+  if (settings.getLastRow() === 1) {
+    settings.appendRow(['Backendversie', BP_CONFIG.VERSION]);
+    settings.appendRow(['Admin e-mail', BP_CONFIG.ADMIN_EMAIL]);
+    settings.appendRow(['Extra admin e-mail', BP_CONFIG.ADMIN_EMAILS.join(', ')]);
+  }
   const properties = PropertiesService.getScriptProperties();
   if (!properties.getProperty('BP_UNSUBSCRIBE_SECRET')) {
     properties.setProperty('BP_UNSUBSCRIBE_SECRET', Utilities.getUuid() + Utilities.getUuid());
@@ -25,29 +28,9 @@ function ensureSheet_(ss, name, headers) {
   if (!sheet) sheet = ss.insertSheet(name);
   if (sheet.getLastRow() === 0) {
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
-  } else {
-    const actual = sheet.getRange(1, 1, 1, headers.length).getDisplayValues()[0];
-    const matches = headers.every((header, index) => actual[index] === header);
-    if (!matches) {
-      throw new Error('De kolomkoppen van tabblad "' + name + '" komen niet overeen. Pas ze niet automatisch aan om bestaande gegevens te beschermen.');
-    }
+    sheet.setFrozenRows(1);
   }
-  sheet.setFrozenRows(1);
   return sheet;
-}
-
-function upsertSetting_(sheet, key, value) {
-  const lastRow = sheet.getLastRow();
-  if (lastRow >= 2) {
-    const keys = sheet.getRange(2, 1, lastRow - 1, 1).getDisplayValues();
-    for (let i = 0; i < keys.length; i++) {
-      if (keys[i][0] === key) {
-        sheet.getRange(i + 2, 2).setValue(value);
-        return;
-      }
-    }
-  }
-  sheet.appendRow([key, value]);
 }
 
 function logEvent_(type, result, details) {
