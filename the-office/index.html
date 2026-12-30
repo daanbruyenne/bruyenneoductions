@@ -125,9 +125,6 @@ label('MARKETING',-5.9,-6.35);label('MEETING ROOM',5.35,-6.35);label('CREATIVE S
 // plants with faceted leaves
 function plant(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);world.add(g);cylinder(g,0,.35,0,.32,.25,.65,pot,8);for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const leafMesh=new THREE.Mesh(new THREE.ConeGeometry(.16,.85,5),leaf);leafMesh.position.set(Math.cos(a)*.22,.95+Math.sin(i*2)*.12,Math.sin(a)*.22);leafMesh.rotation.z=-Math.cos(a)*.5;leafMesh.rotation.x=Math.sin(a)*.5;leafMesh.castShadow=true;g.add(leafMesh)}}
 plant(-9.1,6.8,.9);plant(9.0,6.8);plant(9.0,-6.7);plant(-9.0,-6.7);
-// floor signs
-function label(text,x,z,color=0x5c635c){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.clearRect(0,0,512,128);ctx.font='700 36px Arial';ctx.fillStyle='#'+color.toString(16).padStart(6,'0');ctx.textAlign='center';ctx.fillText(text,256,78);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sp.scale.set(2.4,.6,1);sp.position.set(x,.04,z);world.add(sp)}
-label('MARKETING',-4.8,-.4);label('SOCIAL MEDIA',-1.6,-.65);label('CREATIVE STUDIO',4.1,-.05);label('MEETING ROOM',.1,2.15);label('BREAK ROOM',4.7,4.45);
 // voxel employees: head, hair, torso, arms, legs, shoes, nameplate
 const agents=[];
 function makeAgent(p,index){const g=new THREE.Group();g.position.set(p.desk[0],0,p.desk[1]+.78);g.scale.setScalar(.78);world.add(g);g.userData.person=p;
