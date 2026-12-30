@@ -44,19 +44,19 @@ button{font:inherit;color:inherit;cursor:pointer}.app{height:100vh;display:grid;
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
 const people=[
- {name:'Maya',role:'Marketing Manager',initials:'MY',task:'Bewaakt de marketingstrategie, campagnes en positionering.',shirt:0xb76f50,hair:0x49332b,skin:0xd9a77f,trousers:0x344653,desk:[-4.1,-1.7]},
- {name:'Sophie',role:'Social Media Operations',initials:'SP',task:'Maakt posts, schrijft captions, plant content en bereidt publicaties voor. Publiceert pas na goedkeuring.',shirt:0x6f9184,hair:0x382d2a,skin:0xe9bd98,trousers:0x35485a,desk:[-1.6,-2.8]},
- {name:'Charlie',role:'Content Creator',initials:'CH',task:'Bedenkt formats, schrijft teksten en werkt contentideeën uit.',shirt:0x7187a2,hair:0x554237,skin:0xd9a77f,trousers:0x3c494b,desk:[2.6,-2.6]},
- {name:'Daisy',role:'Design Director',initials:'DY',task:'Ontwikkelt visuele concepten, social visuals en campagnedesigns.',shirt:0xb47c89,hair:0x282b35,skin:0xd49d7a,trousers:0x41445a,desk:[4.1,0.2]},
- {name:'Alex',role:'Analytics Analyst',initials:'AX',task:'Volgt bereik en interactie op en maakt rapportages.',shirt:0x879a68,hair:0x342d2a,skin:0xc99570,trousers:0x344c49,desk:[-4.2,1.4]},
- {name:'Parker',role:'Project Planner',initials:'PK',task:'Verdeelt opdrachten, bewaakt deadlines en houdt de planning overzichtelijk.',shirt:0xb29b69,hair:0x67523d,skin:0xd7a982,trousers:0x45515a,desk:[-1.5,2.4]},
- {name:'Cameron',role:'Community Manager',initials:'CM',task:'Volgt reacties en berichten op en signaleert vragen of kansen.',shirt:0x648b92,hair:0x3d3431,skin:0xd2a17d,trousers:0x394b55,desk:[3.8,2.4]}
+ {name:'Maya',role:'Marketing Manager',initials:'MY',task:'Bewaakt de marketingstrategie, campagnes en positionering.',shirt:0xb76f50,hair:0x49332b,skin:0xd9a77f,trousers:0x344653,desk:[-7.4,-5.0]},
+ {name:'Sophie',role:'Social Media Operations',initials:'SP',task:'Maakt posts, schrijft captions, plant content en bereidt publicaties voor. Publiceert pas na goedkeuring.',shirt:0x6f9184,hair:0x382d2a,skin:0xe9bd98,trousers:0x35485a,desk:[-4.5,-5.0]},
+ {name:'Charlie',role:'Content Creator',initials:'CH',task:'Bedenkt formats, schrijft teksten en werkt contentideeën uit.',shirt:0x7187a2,hair:0x554237,skin:0xd9a77f,trousers:0x3c494b,desk:[3.3,2.0]},
+ {name:'Daisy',role:'Design Director',initials:'DY',task:'Ontwikkelt visuele concepten, social visuals en campagnedesigns.',shirt:0xb47c89,hair:0x282b35,skin:0xd49d7a,trousers:0x41445a,desk:[7.0,2.0]},
+ {name:'Alex',role:'Analytics Analyst',initials:'AX',task:'Volgt bereik en interactie op en maakt rapportages.',shirt:0x879a68,hair:0x342d2a,skin:0xc99570,trousers:0x344c49,desk:[-7.4,-1.8]},
+ {name:'Parker',role:'Project Planner',initials:'PK',task:'Verdeelt opdrachten, bewaakt deadlines en houdt de planning overzichtelijk.',shirt:0xb29b69,hair:0x67523d,skin:0xd7a982,trousers:0x45515a,desk:[-4.5,-1.8]},
+ {name:'Cameron',role:'Community Manager',initials:'CM',task:'Volgt reacties en berichten op en signaleert vragen of kansen.',shirt:0x648b92,hair:0x3d3431,skin:0xd2a17d,trousers:0x394b55,desk:[7.0,4.7]}
 ];
 const canvas=document.getElementById('officeCanvas'),stage=document.getElementById('stage');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xf0efe9);
-const camera=new THREE.OrthographicCamera(-10,10,8,-8,.1,100);camera.position.set(15,17,18);camera.lookAt(0,1.1,0);
+const camera=new THREE.OrthographicCamera(-10,10,8,-8,.1,100);camera.position.set(18,21,22);camera.lookAt(0,1.0,0);
 scene.add(new THREE.HemisphereLight(0xfff8e9,0x89928a,2.0));
 const sun=new THREE.DirectionalLight(0xffedcf,3.2);sun.position.set(-7,15,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-13;sun.shadow.camera.right=13;sun.shadow.camera.top=13;sun.shadow.camera.bottom=-13;sun.shadow.bias=-.0003;scene.add(sun);
 const mats={};
@@ -66,57 +66,71 @@ const world=new THREE.Group();scene.add(world);
 function box(parent,x,y,z,w,h,d,material,cast=true,receive=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=receive;parent.add(m);return m}
 function cylinder(parent,x,y,z,r1,r2,h,material,segments=12){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
 function floorTile(x,z,w,d,color){box(world,x,-.16,z,w,.3,d,mat(color),false,true)}
-// Raised room platform with beveled-looking thick sides
-box(world,0,-.34,0,14.4,.42,10.8,mat(0x5d4937));
-box(world,0,-.105,0,14.15,.12,10.55,floorMat,false,true);
-// plank seams, subtle
-for(let z=-4.7;z<=4.7;z+=.55)box(world,0,-.038,z,14.05,.012,.012,mat(0x9c754e),false,false);
-for(let x=-6.8;x<=6.8;x+=1.35)box(world,x,-.036,0,.012,.012,10.45,mat(0x9c754e),false,false);
-// back and left walls (cutaway room)
-box(world,0,2.05,-5.15,14.25,4.2,.22,wallMat,false,true);
-box(world,-7.08,2.05,0,.22,4.2,10.5,wallSide,false,true);
-box(world,0,4.18,-5.15,14.4,.18,.38,mat(0x6b5540),false,false);
-box(world,-7.08,4.18,0,.38,.18,10.7,mat(0x6b5540),false,false);
-// wall windows on back wall
-for(const x of [-4.7,-1.2,2.6,5.1]){box(world,x,2.75,-5.01,1.8,1.35,.07,mat(0x354b50),false);box(world,x,2.75,-4.95,1.62,1.17,.06,mat(0x9fc8c8),false);box(world,x,2.75,-4.9,.045,1.17,.04,white,false);box(world,x,2.75,-4.9,1.62,.045,.04,white,false)}
-// framed wall art and shelves
-box(world,6.35,2.25,-4.98,1.05,1.15,.13,mat(0x574b3e),false);box(world,6.35,2.25,-4.88,.9,1,.05,mat(0xd5c7a6),false);
-for(let i=0;i<5;i++){box(world,6.08+i*.13,2.25,-4.84,.06,.65,.08,[mat(0x9b6b4c),mat(0x738a78),mat(0xc39a62)][i%3],false)}
-// rug / department areas
-const rug=box(world,0,-.02,.15,4.7,.025,3.2,mat(0xb69b77),false);rug.material.transparent=true;rug.material.opacity=.35;
-// Work desks
-function desk(x,z,rotation=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotation;world.add(g);
+// Larger office floor with four distinct departments and circulation space
+box(world,0,-.34,0,20.4,.48,15.8,mat(0x5d4937));
+box(world,0,-.105,0,20.1,.12,15.5,floorMat,false,true);
+for(let z=-7.2;z<=7.2;z+=.55)box(world,0,-.038,z,20,.012,.012,mat(0x9c754e),false,false);
+for(let x=-9.5;x<=9.5;x+=1.35)box(world,x,-.036,0,.012,.012,15.35,mat(0x9c754e),false,false);
+// outer cutaway walls
+box(world,0,2.05,-7.58,20.2,4.2,.22,wallMat,false,true);
+box(world,-10.08,2.05,0,.22,4.2,15.5,wallSide,false,true);
+box(world,0,4.18,-7.58,20.35,.18,.38,mat(0x6b5540),false,false);
+box(world,-10.08,4.18,0,.38,.18,15.7,mat(0x6b5540),false,false);
+// windows along the back
+for(const x of [-7.3,-3.3,1.3,5.7,8.5]){box(world,x,2.75,-7.44,2.05,1.35,.07,mat(0x354b50),false);box(world,x,2.75,-7.38,1.87,1.17,.06,mat(0x9fc8c8),false);box(world,x,2.75,-7.33,.045,1.17,.04,white,false);box(world,x,2.75,-7.33,1.87,.045,.04,white,false)}
+// framed wall art
+box(world,9.3,2.25,-7.42,1.05,1.15,.13,mat(0x574b3e),false);box(world,9.3,2.25,-7.32,.9,1,.05,mat(0xd5c7a6),false);
+// Internal partitions: meeting room and creative studio; openings act as doors
+const partition=mat(0xd4cbb8),trim=mat(0x78634c);
+function dividerX(x,z1,z2,door1,door2){if(door1>z1)box(world,x,1.25,(z1+door1)/2,.16,2.5,door1-z1,partition,false);if(z2>door2)box(world,x,1.25,(door2+z2)/2,.16,2.5,z2-door2,partition,false);box(world,x,2.55,z1,.2,.12,.12,trim,false);box(world,x,2.55,z2,.2,.12,.12,trim,false)}
+function dividerZ(z,x1,x2,door1,door2){if(door1>x1)box(world,(x1+door1)/2,1.25,z,door1-x1,2.5,.16,partition,false);if(x2>door2)box(world,(door2+x2)/2,1.25,z,x2-door2,2.5,.16,partition,false)}
+// meeting room at rear-right
+dividerX(1.0,-7.3,-.2,-4.0,-2.0);
+dividerZ(-.2,1.0,9.8,4.2,6.1);
+// creative studio at front-right, open doorway
+dividerX(1.0,.2,7.3,3.0,4.8);
+// break room at front-left, low divider keeps it visually distinct
+box(world,-1.3,1.0,4.25,.14,2,5.9,partition,false);
+box(world,-1.3,2.05,4.25,.2,.12,5.95,trim,false);
+box(world,-1.3,1.0,1.3,2.8,2,.14,partition,false);
+box(world,-2.7,2.05,1.3,2.9,.12,.2,trim,false);
+// rugs mark zones without crowding the desks
+for(const [x,z,w,d,col] of [[-5.3,-3.6,7.2,6.3,0xbda989],[5.3,-3.8,7.3,6.1,0xaaa18e],[5.3,3.8,7.3,6.3,0x9eae9d],[-5.7,4.6,7.3,5.3,0xb7a58d]]){const r=box(world,x,-.018,z,w,.025,d,mat(col),false);r.material.transparent=true;r.material.opacity=.35}
+// desks: spacious grouped workstations
+function desk(x,z,rotation=0,scale=.88){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotation;g.scale.setScalar(scale);world.add(g);
  box(g,0,1.02,0,2.0,.16,1.05,woodLight);for(const [sx,sz] of [[-.82,-.38],[.82,-.38],[-.82,.38],[.82,.38]])box(g,sx,.49,sz,.12,1,.12,darkWood);
  box(g,0,1.13,-.23,.86,.07,.45,metal);box(g,0,1.52,-.4,.82,.78,.09,metal);box(g,0,1.53,-.34,.69,.59,.025,screenGlow,false);box(g,0,1.12,-.02,.18,.05,.22,metal);
  box(g,.63,1.16,.22,.28,.08,.2,mat(0xd5cbb4));box(g,.63,1.22,.22,.19,.04,.12,mat(0x566a65));
- // rolling chair
- const c=new THREE.Group();c.position.set(0,0,1.05);g.add(c);cylinder(c,0,.5,0,.32,.32,.12,chairMat);box(c,0,.93,.24,.62,.75,.16,chairMat);cylinder(c,0,.18,0,.06,.06,.32,metal);for(let a=0;a<5;a++){let ang=a*Math.PI*2/5;box(c,Math.cos(ang)*.29,.08,Math.sin(ang)*.29,.38,.07,.07,metal).rotation.y=-ang}
+ const chair=new THREE.Group();chair.position.set(0,0,1.05);g.add(chair);cylinder(chair,0,.5,0,.32,.32,.12,chairMat);box(chair,0,.93,.24,.62,.75,.16,chairMat);cylinder(chair,0,.18,0,.06,.06,.32,metal);for(let a=0;a<5;a++){let ang=a*Math.PI*2/5;box(chair,Math.cos(ang)*.29,.08,Math.sin(ang)*.29,.38,.07,.07,metal).rotation.y=-ang}
  return g;
 }
-const deskPositions=[[-4.7,-2.4],[-1.8,-2.7],[1.45,-2.7],[4.5,-1.3],[-4.7,1.45],[-1.65,2.5],[4.1,2.4]];
-deskPositions.forEach((p,i)=>desk(p[0],p[1],i===3?-.15:0));
-// meeting table in centre
-const meeting=new THREE.Group();meeting.position.set(.1,0,.3);world.add(meeting);
-box(meeting,0,1.05,0,3.25,.18,1.75,woodLight);for(const x of [-1.35,1.35])for(const z of [-.65,.65])box(meeting,x,.5,z,.13,1,.13,darkWood);
-box(meeting,-.55,1.17,-.05,.7,.035,.42,white,false);box(meeting,.5,1.17,.05,.65,.035,.4,white,false);
-for(const [x,z] of [[-2.25,0],[2.25,0],[0,-1.3],[0,1.3]]){const cg=new THREE.Group();cg.position.set(x,0,z);meeting.add(cg);box(cg,0,.5,0,.72,.12,.7,chairMat);box(cg,0,.93,-.27,.72,.78,.14,chairMat)}
-// reception counter
-const reception=new THREE.Group();reception.position.set(-5.45,-3.75,0);world.add(reception);box(reception,0,.7,0,1.8,1.3,.75,wood);box(reception,0,1.38,-.1,1.9,.12,.85,woodLight);box(reception,.2,1.52,-.24,.58,.05,.38,metal);
-// lounge sofa
-const sofa=new THREE.Group();sofa.position.set(4.7,0,3.6);sofa.rotation.y=-.3;world.add(sofa);box(sofa,0,.55,0,2.25,.5,.85,mat(0x6e8e83));box(sofa,0,1.02,-.35,2.25,.75,.22,mat(0x58766d));box(sofa,-1.02,.88,0,.2,.65,.85,mat(0x58766d));box(sofa,1.02,.88,0,.2,.65,.85,mat(0x58766d));box(sofa,-.45,.84,-.04,.78,.12,.62,mat(0x9aaf9b),false);box(sofa,.48,.84,-.04,.78,.12,.62,mat(0x9aaf9b),false);
-// coffee table
-box(world,3.2,.52,3.6,1.1,.12,.65,woodLight);for(const x of [2.78,3.62])box(world,x,.26,3.6,.08,.5,.08,darkWood);
-// filing cabinets and bookshelf
-for(let i=0;i<3;i++){box(world,-6.45,.8,-2.4+i*1.35,.65,1.6,.85,mat(0x7d8580));for(let d=0;d<3;d++)box(world,-6.08,.5+d*.48,-2.4+i*1.35,.03,.035,.35,metal,false)}
+const deskPositions=[[-7.4,-5.0],[-4.5,-5.0],[-7.4,-1.8],[-4.5,-1.8],[3.3,2.0],[7.0,2.0],[7.0,4.7]];
+deskPositions.forEach((p,i)=>desk(p[0],p[1],i===5?.12:0,.82));
+// meeting table and chairs, in its own room
+const meeting=new THREE.Group();meeting.position.set(5.35,0,-4.2);world.add(meeting);
+box(meeting,0,1.05,0,3.5,.18,1.9,woodLight);for(const x of [-1.45,1.45])for(const z of [-.72,.72])box(meeting,x,.5,z,.13,1,.13,darkWood);
+box(meeting,-.6,1.17,-.05,.72,.035,.42,white,false);box(meeting,.55,1.17,.05,.65,.035,.4,white,false);
+for(const [x,z] of [[-2.25,0],[2.25,0],[0,-1.35],[0,1.35]]){const cg=new THREE.Group();cg.position.set(x,0,z);meeting.add(cg);box(cg,0,.5,0,.72,.12,.7,chairMat);box(cg,0,.93,-.27,.72,.78,.14,chairMat)}
+// reception desk near the entrance, with a clear path into the office
+const reception=new THREE.Group();reception.position.set(-.1,0,6.45);world.add(reception);box(reception,0,.7,0,2.2,1.3,.8,wood);box(reception,0,1.38,-.1,2.3,.12,.9,woodLight);box(reception,.25,1.52,-.24,.62,.05,.38,metal);
+// break room: sofa, coffee table and kitchenette
+const sofa=new THREE.Group();sofa.position.set(-6.2,0,5.25);sofa.rotation.y=-.15;world.add(sofa);box(sofa,0,.55,0,2.55,.5,.9,mat(0x6e8e83));box(sofa,0,1.02,-.37,2.55,.75,.2,mat(0x58766d));box(sofa,-1.17,.88,0,.2,.65,.9,mat(0x58766d));box(sofa,1.17,.88,0,.2,.65,.9,mat(0x58766d));box(sofa,-.52,.84,-.04,.9,.12,.66,mat(0x9aaf9b),false);box(sofa,.52,.84,-.04,.9,.12,.66,mat(0x9aaf9b),false);
+box(world,-6.1,.52,3.75,1.35,.12,.72,woodLight);for(const x of [-6.65,-5.55])box(world,x,.26,3.75,.08,.5,.08,darkWood);
+box(world,-8.6,1.15,1.9,1.4,2.2,.65,wood);box(world,-8.6,2.3,1.9,1.45,.12,.7,woodLight);for(let i=0;i<3;i++)box(world,-8.6,1.0+i*.52,1.55,.95,.035,.04,white,false);
+// storage and low cabinets in work area
+for(let i=0;i<3;i++){box(world,-9.25,.8,-5.4+i*1.55,.55,1.6,.8,mat(0x7d8580));for(let d=0;d<3;d++)box(world,-8.95,.5+d*.48,-5.4+i*1.55,.03,.035,.35,metal,false)}
+// clear room labels, mounted on the floor
+function label(text,x,z,color=0x5c635c){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.clearRect(0,0,512,128);ctx.font='700 36px Arial';ctx.fillStyle='#'+color.toString(16).padStart(6,'0');ctx.textAlign='center';ctx.fillText(text,256,78);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sp.scale.set(2.6,.65,1);sp.position.set(x,.04,z);world.add(sp)}
+label('MARKETING',-5.9,-6.35);label('MEETING ROOM',5.35,-6.35);label('CREATIVE STUDIO',5.25,6.55);label('BREAK ROOM',-6.2,7.05);label('RECEPTION',-.1,7.35);
 // plants with faceted leaves
 function plant(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);world.add(g);cylinder(g,0,.35,0,.32,.25,.65,pot,8);for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const leafMesh=new THREE.Mesh(new THREE.ConeGeometry(.16,.85,5),leaf);leafMesh.position.set(Math.cos(a)*.22,.95+Math.sin(i*2)*.12,Math.sin(a)*.22);leafMesh.rotation.z=-Math.cos(a)*.5;leafMesh.rotation.x=Math.sin(a)*.5;leafMesh.castShadow=true;g.add(leafMesh)}}
-plant(-6,4,.9);plant(6.1,4.25);plant(6.2,-4.3);
+plant(-9.1,6.8,.9);plant(9.0,6.8);plant(9.0,-6.7);plant(-9.0,-6.7);
 // floor signs
 function label(text,x,z,color=0x5c635c){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.clearRect(0,0,512,128);ctx.font='700 36px Arial';ctx.fillStyle='#'+color.toString(16).padStart(6,'0');ctx.textAlign='center';ctx.fillText(text,256,78);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sp.scale.set(2.4,.6,1);sp.position.set(x,.04,z);world.add(sp)}
 label('MARKETING',-4.8,-.4);label('SOCIAL MEDIA',-1.6,-.65);label('CREATIVE STUDIO',4.1,-.05);label('MEETING ROOM',.1,2.15);label('BREAK ROOM',4.7,4.45);
 // voxel employees: head, hair, torso, arms, legs, shoes, nameplate
 const agents=[];
-function makeAgent(p,index){const g=new THREE.Group();g.position.set(p.desk[0],0,p.desk[1]+.9);world.add(g);g.userData.person=p;
+function makeAgent(p,index){const g=new THREE.Group();g.position.set(p.desk[0],0,p.desk[1]+.78);g.scale.setScalar(.78);world.add(g);g.userData.person=p;
  const skin=mat(p.skin),shirt=mat(p.shirt),hair=mat(p.hair),pants=mat(p.trousers),shoe=mat(0x303a3a),badge=mat(0xe4d5ad);
  box(g,0,.75,0,.42,.55,.25,shirt);box(g,0,1.37,0,.38,.4,.34,skin);box(g,0,1.59,-.015,.42,.14,.38,hair);box(g,-.19,1.43,0,.07,.28,.36,hair);box(g,.19,1.43,0,.07,.28,.36,hair);
  box(g,-.27,.78,0,.14,.48,.16,shirt);box(g,.27,.78,0,.14,.48,.16,shirt);box(g,-.12,.27,0,.16,.48,.18,pants);box(g,.12,.27,0,.16,.48,.18,pants);box(g,-.12,.045,.04,.2,.09,.28,shoe);box(g,.12,.045,.04,.2,.09,.28,shoe);box(g,.1,.91,.132,.07,.1,.025,badge);
@@ -135,7 +149,7 @@ const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),tooltip=docume
 let selected=null,zoom=1;
 function select(p){selected=p;document.querySelectorAll('.member').forEach(el=>el.classList.toggle('selected',el.dataset.name===p.name));detail.innerHTML='<b>'+p.name+' · '+p.role+'</b><p>'+p.task+'</p>';agents.forEach(a=>{const s=a.children[a.children.length-1];s.material.opacity=a.userData.person===p?1:.8})}
 people.forEach(p=>{const b=document.createElement('button');b.className='member';b.dataset.name=p.name;b.innerHTML='<span class="avatar" style="background:#'+p.shirt.toString(16)+'">'+p.initials+'</span><span class="membertext"><b>'+p.name+'</b><small>'+p.role+'</small></span><span class="status">● Werkt</span>';b.addEventListener('click',()=>select(p));team.appendChild(b)});
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);const aspect=w/h;const view=9.6/zoom;camera.left=-view*aspect/2;camera.right=view*aspect/2;camera.top=view/2;camera.bottom=-view/2;camera.updateProjectionMatrix()}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);const aspect=w/h;const view=13.8/zoom;camera.left=-view*aspect/2;camera.right=view*aspect/2;camera.top=view/2;camera.bottom=-view/2;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);resize();
 canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(agents,true);const hit=hits.find(h=>h.object.parent?.userData.person||h.object.parent?.parent?.userData.person);canvas.style.cursor=hit?'pointer':'default';if(hit){const root=hit.object.parent.userData.person?hit.object.parent:hit.object.parent.parent;tooltip.style.display='block';tooltip.textContent=root.userData.person.name;tooltip.style.left=(e.clientX-r.left+12)+'px';tooltip.style.top=(e.clientY-r.top+12)+'px'}else tooltip.style.display='none'});
 canvas.addEventListener('click',()=>{raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(agents,true);for(const h of hits){let o=h.object;while(o&&!o.userData.person)o=o.parent;if(o?.userData.person){select(o.userData.person);break}}});
