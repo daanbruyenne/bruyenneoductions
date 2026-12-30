@@ -27,6 +27,13 @@ function setupNewsletterAutomation() {
     });
   }
 
+  // Maak de kolom Goedkeuren aanklikbaar zonder bestaande waarden te overschrijven.
+  const approvalCol = BP_NEWSLETTER_AUTOMATION.HEADERS.indexOf('Goedkeuren') + 1;
+  if (sheet.getMaxRows() > 1) {
+    const checkboxRule = SpreadsheetApp.newDataValidation().requireCheckbox().build();
+    sheet.getRange(2, approvalCol, sheet.getMaxRows() - 1, 1).setDataValidation(checkboxRule);
+  }
+
   const handlers = ['sendQuarterlyNewsletterReminder', 'handleNewsletterDraftEdit_'];
   ScriptApp.getProjectTriggers().forEach(function(trigger) {
     if (handlers.indexOf(trigger.getHandlerFunction()) !== -1) ScriptApp.deleteTrigger(trigger);
