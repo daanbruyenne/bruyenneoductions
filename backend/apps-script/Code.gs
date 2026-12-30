@@ -20,6 +20,11 @@ function doGet(e) {
   try {
     const params = e && e.parameter ? e.parameter : {};
     if (cleanText_(params.action, 40) === 'unsubscribe') return renderUnsubscribeConfirmation_(params);
+    if (cleanText_(params.page, 40) === 'newsletter-admin') {
+      return HtmlService.createHtmlOutputFromFile('NewsletterAdmin')
+        .setTitle('Bruyenne Productions — Nieuwsbriefbeheer')
+        .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+    }
     return jsonResponse_({ service: 'Bruyenne Productions backend', status: 'online', version: BP_CONFIG.VERSION });
   } catch (err) {
     logEvent_('GET', 'ERROR', err && err.message ? err.message : 'Onbekende fout');
