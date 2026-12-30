@@ -68,7 +68,7 @@ function handleRequest_(type, data) {
 
 function handleNewsletter_(data) {
   const email = cleanEmail_(data.email);
-  enforceRateLimit_('newsletter', email, 2, 3600);
+  enforceRateLimit_('newsletter', email, 5, 3600);
   if (data.consent !== true && String(data.consent).toLowerCase() !== 'true' && String(data.consent) !== 'on') {
     throw new Error('Toestemming voor de nieuwsbrief ontbreekt.');
   }
