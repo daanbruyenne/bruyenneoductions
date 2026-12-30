@@ -17,3 +17,7 @@
 /* Spam protection: keep the honeypot available to bots but outside the visible layout. */
 .bp-honeypot{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;}
 .bp-honeypot input{position:absolute!important;left:-10000px!important;}
+
+
+/* BL-Studios package prices and brochure links. */
+.bl-package-price{margin:8px 0 0;color:var(--bl-blue-light);font:800 18px var(--bl-display);letter-spacing:-.4px}.bl-package-featured .bl-package-price{color:#fff}.bl-package>p:not(.bl-package-lead){margin:0 0 16px;color:var(--bl-muted);font-size:11px;line-height:1.75}.bl-package-featured>p:not(.bl-package-lead){color:#d2dbe4}.bl-brochure-link{display:block;margin-top:12px;padding-top:12px;border-top:1px solid var(--bl-line);font-size:10px;font-weight:700;color:var(--bl-blue-light)}.bl-package-featured .bl-brochure-link{border-color:rgba(255,255,255,.25);color:#dce4eb}.bl-brochure-link span{float:right;font-size:15px}
