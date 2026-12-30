@@ -1,6 +1,8 @@
 function doPost(e) {
   try {
     const data = parsePayload_(e);
+    const action = cleanText_(data.action, 40).toLowerCase();
+    if (action === 'unsubscribe') return handleUnsubscribePost_(data);
     const type = cleanText_(data.type, 40).toLowerCase();
     if (cleanText_(data.website, 200)) return jsonResponse_({ ok: true });
     if (type === 'newsletter') return handleNewsletter_(data);
@@ -17,7 +19,7 @@ function doPost(e) {
 function doGet(e) {
   try {
     const params = e && e.parameter ? e.parameter : {};
-    if (cleanText_(params.action, 40) === 'unsubscribe') return handleUnsubscribe_(params);
+    if (cleanText_(params.action, 40) === 'unsubscribe') return renderUnsubscribeConfirmation_(params);
     return jsonResponse_({ service: 'Bruyenne Productions backend', status: 'online', version: BP_CONFIG.VERSION });
   } catch (err) {
     logEvent_('GET', 'ERROR', err && err.message ? err.message : 'Onbekende fout');
@@ -121,24 +123,71 @@ function makeUnsubscribeToken_(email) {
   return Utilities.base64EncodeWebSafe(bytes).replace(/=+$/, '');
 }
 
-function handleUnsubscribe_(params) {
+function renderUnsubscribeConfirmation_(params) {
   let email;
   try { email = cleanEmail_(params.email); }
   catch (err) { return HtmlService.createHtmlOutput('Deze uitschrijflink is ongeldig.'); }
-  const supplied = cleanText_(params.token, 200);
-  if (!supplied || supplied !== makeUnsubscribeToken_(email)) {
+  const token = cleanText_(params.token, 200);
+  if (!token || !constantTimeEquals_(token, makeUnsubscribeToken_(email))) {
     return HtmlService.createHtmlOutput('Deze uitschrijflink is ongeldig of verlopen.');
   }
-  const sheet = getDatabase_().getSheetByName(BP_CONFIG.SHEETS.NEWSLETTER);
-  if (!sheet) return HtmlService.createHtmlOutput('De nieuwsbriefadministratie is momenteel niet beschikbaar.');
-  const values = sheet.getDataRange().getValues();
-  for (let i = values.length - 1; i >= 1; i--) {
-    if (String(values[i][1]).trim().toLowerCase() === email && String(values[i][3]) === 'Actief') {
-      sheet.getRange(i + 1, 4, 1, 2).setValues([['Uitgeschreven', new Date()]]);
+  const actionUrl = ScriptApp.getService().getUrl();
+  const safeEmail = escapeHtml_(email);
+  const safeToken = escapeHtml_(token);
+  return HtmlService.createHtmlOutput(
+    '<main style="font:16px Arial,sans-serif;max-width:560px;margin:12vh auto;padding:24px">' +
+    '<h1>Uitschrijven voor de nieuwsbrief</h1>' +
+    '<p>Bevestig dat je geen nieuwsbriefupdates meer wilt ontvangen op <strong>' + safeEmail + '</strong>.</p>' +
+    '<form method="post" action="' + escapeHtml_(actionUrl) + '">' +
+    '<input type="hidden" name="action" value="unsubscribe">' +
+    '<input type="hidden" name="email" value="' + safeEmail + '">' +
+    '<input type="hidden" name="token" value="' + safeToken + '">' +
+    '<button type="submit" style="padding:12px 18px;cursor:pointer">Bevestig uitschrijving</button>' +
+    '</form></main>'
+  );
+}
+
+function handleUnsubscribePost_(data) {
+  let email;
+  try { email = cleanEmail_(data.email); }
+  catch (err) { return HtmlService.createHtmlOutput('Deze uitschrijflink is ongeldig.'); }
+  const supplied = cleanText_(data.token, 200);
+  if (!supplied || !constantTimeEquals_(supplied, makeUnsubscribeToken_(email))) {
+    return HtmlService.createHtmlOutput('Deze uitschrijflink is ongeldig of verlopen.');
+  }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sheet = getDatabase_().getSheetByName(BP_CONFIG.SHEETS.NEWSLETTER);
+    if (!sheet) return HtmlService.createHtmlOutput('De nieuwsbriefadministratie is momenteel niet beschikbaar.');
+    const values = sheet.getDataRange().getValues();
+    for (let i = values.length - 1; i >= 1; i--) {
+      if (String(values[i][1]).trim().toLowerCase() === email && String(values[i][3]) === 'Actief') {
+        sheet.getRange(i + 1, 4, 1, 2).setValues([['Uitgeschreven', new Date()]]);
+      }
     }
+  } finally {
+    lock.releaseLock();
   }
   logEvent_('NEWSLETTER', 'UNSUBSCRIBED', email);
   return HtmlService.createHtmlOutput('<main style="font:16px Arial,sans-serif;max-width:560px;margin:12vh auto;padding:24px"><h1>Je bent uitgeschreven</h1><p>Je ontvangt geen nieuwsbriefupdates meer van Bruyenne Productions.</p></main>');
+}
+
+function constantTimeEquals_(a, b) {
+  a = String(a);
+  b = String(b);
+  let mismatch = a.length ^ b.length;
+  const length = Math.max(a.length, b.length);
+  for (let i = 0; i < length; i++) {
+    mismatch |= (a.charCodeAt(i % (a.length || 1)) || 0) ^ (b.charCodeAt(i % (b.length || 1)) || 0);
+  }
+  return mismatch === 0;
+}
+
+function escapeHtml_(value) {
+  return String(value).replace(/[&<>"']/g, function (char) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char];
+  });
 }
 
 function safeCell_(value) {
