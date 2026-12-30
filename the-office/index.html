@@ -285,6 +285,15 @@ const simbar=document.getElementById('simbar');
 const meetingSpots=[[3.8,-4.2],[4.8,-5.1],[5.9,-4.2],[6.8,-5.1],[6.8,-3.3],[5.0,-3.1],[3.8,-3.2]];
 const breakSpots=[[-7.6,4.0],[-6.3,3.8],[-5.0,4.0],[-7.4,6.1],[-5.9,6.3],[-4.5,5.7],[-8.3,5.3]];
 const collaborationSpots=[[-6.0,-3.2],[-5.2,-3.0],[-3.4,1.0],[-2.8,1.8],[3.0,1.2],[4.0,1.4],[5.1,2.1]];
+// Elke testdag krijgt een andere samenwerkingsindeling en een andere vertrekvolgorde.
+let scheduleCycle=-1, collaborationAssignments=[], phaseDelays=[];
+function shuffle(items){const copy=[...items];for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}return copy;}
+function createDailySchedule(cycle){
+ scheduleCycle=cycle;
+ const spots=shuffle(collaborationSpots);
+ collaborationAssignments=spots;
+ phaseDelays=people.map(()=>Math.random()*5.5);
+}
 const phases=[
  {until:12,name:'arrival',label:'Binnenkomst'},
  {until:42,name:'work',label:'Aan het werk'},
@@ -326,34 +335,34 @@ function choosePhaseTarget(a,phase){
  }
  if(phase==='break')return new THREE.Vector3(...[breakSpots[i][0],0,breakSpots[i][1]]);
  if(phase==='meeting')return new THREE.Vector3(...[meetingSpots[i][0],0,meetingSpots[i][1]]);
- if(phase==='collaboration')return new THREE.Vector3(...[collaborationSpots[i][0],0,collaborationSpots[i][1]]);
+ if(phase==='collaboration'){const spot=collaborationAssignments[i]||collaborationSpots[i];return new THREE.Vector3(spot[0],0,spot[1]);}
  return home.clone();
 }
 function updateSimulation(now,dt){
- const elapsed=((now-simulationStart)/1000)%120;
+ const totalElapsed=(now-simulationStart)/1000;
+ const cycle=Math.floor(totalElapsed/120);
+ const elapsed=totalElapsed%120;
+ if(cycle!==scheduleCycle)createDailySchedule(cycle);
  const phase=phases.find(p=>elapsed<p.until)||phases[0];
  simbar.textContent='TESTDAG · '+String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(Math.floor(elapsed%60)).padStart(2,'0')+' / 02:00 · '+phase.label.toUpperCase();
  agents.forEach((a,i)=>{
   const data=a.userData;
   if(data.phaseName!==phase.name){
    data.phaseName=phase.name;
-   routeTo(a,choosePhaseTarget(a,phase.name),phase.name);
+   data.phasePending=true;
+   data.phaseEntered=now;
+   data.phaseDelay=(phase.name==='collaboration'||phase.name==='meeting'||phase.name==='break')?phaseDelays[i]*1000:Math.random()*900;
   }
-  // Small staggered side-trips during desk work create natural office activity.
-  if(phase.name==='work' && now>data.nextWander && data.path.length===0){
-   const doWander=((Math.floor(now/1000)+i*3)%5===0);
-   if(doWander){
-    const home=data.home;
-    const dx=((i%3)-1)*.38, dz=(i%2?-.55:.48);
-    routeTo(a,new THREE.Vector3(home.x+dx,0,home.z+dz),'work');
-    data.nextWander=now+5500+i*430;
-   }else data.nextWander=now+1800+i*270;
+  // Medewerkers vertrekken niet allemaal tegelijk: de volgorde verschilt per testdag.
+  if(data.phasePending && now-data.phaseEntered>=data.phaseDelay){
+   routeTo(a,choosePhaseTarget(a,phase.name),phase.name);
+   data.phasePending=false;
   }
   let moving=false;
   if(data.path.length && data.waypoint<data.path.length){
    const point=data.path[data.waypoint];
    const dx=point.x-a.position.x,dz=point.z-a.position.z,dist=Math.hypot(dx,dz);
-   const desired=Math.min(.105,Math.max(.065,dist*.22));
+   const desired=Math.min(.085,Math.max(.052,dist*.18));
    data.speed+=(desired-data.speed)*Math.min(1,dt*10);
    const step=Math.min(dist,data.speed*dt);
    if(dist>.035){
