@@ -284,28 +284,106 @@ let simulationStart=performance.now();
 const simbar=document.getElementById('simbar');
 const meetingSpots=[[3.8,-4.2],[4.8,-5.1],[5.9,-4.2],[6.8,-5.1],[6.8,-3.3],[5.0,-3.1],[3.8,-3.2]];
 const breakSpots=[[-7.6,4.0],[-6.3,3.8],[-5.0,4.0],[-7.4,6.1],[-5.9,6.3],[-4.5,5.7],[-8.3,5.3]];
-agents.forEach((a,i)=>{a.userData.home=new THREE.Vector3(a.position.x,0,a.position.z);a.userData.target=a.userData.home.clone();a.userData.agentIndex=i;a.userData.mode='work';});
-function updateSimulation(now){
+const collaborationSpots=[[-6.0,-3.2],[-5.2,-3.0],[-3.4,1.0],[-2.8,1.8],[3.0,1.2],[4.0,1.4],[5.1,2.1]];
+const phases=[
+ {until:12,name:'arrival',label:'Binnenkomst'},
+ {until:42,name:'work',label:'Aan het werk'},
+ {until:66,name:'collaboration',label:'Samenwerking'},
+ {until:88,name:'break',label:'Pauze'},
+ {until:108,name:'meeting',label:'Teammeeting'},
+ {until:120,name:'departure',label:'Naar huis'}
+];
+agents.forEach((a,i)=>{
+ a.userData.home=new THREE.Vector3(a.position.x,0,a.position.z);
+ a.userData.target=a.userData.home.clone();
+ a.userData.agentIndex=i;a.userData.mode='work';
+ a.userData.path=[];a.userData.waypoint=0;a.userData.speed=0;
+ a.userData.phaseName='work';a.userData.nextWander=0;
+ a.userData.idleOffset=i*.73;
+});
+function routeTo(a,target,phase){
+ const i=a.userData.agentIndex,from=a.position;
+ const points=[];
+ const add=(x,z)=>points.push(new THREE.Vector3(x,0,z));
+ // Route through the actual door openings instead of cutting through partitions.
+ if(phase==='meeting'){
+  if(from.x<1.0){add(-.1,-3.05);add(1.7,-3.05)}
+  else if(from.z>-.2){add(5.1,.45);add(5.1,-1.25)}
+ }else if(phase==='break' && from.x>-.8){
+  add(-.55,1.0);add(-1.9,2.0);
+ }else if(phase==='collaboration'){
+  const destRoom=target.x>1;
+  if((from.x<1)!==(!destRoom)){add(destRoom?1.8:-.2,from.z<0?-2.8:2.7)}
+ }
+ add(target.x,target.z);
+ a.userData.path=points;a.userData.waypoint=0;a.userData.target=target.clone();
+}
+function choosePhaseTarget(a,phase){
+ const i=a.userData.agentIndex,home=a.userData.home;
+ if(phase==='arrival'||phase==='departure'){
+  const entry=new THREE.Vector3(-.2+(i-3)*.28,0,6.5+(i%2)*.35);
+  return phase==='arrival'?home:entry;
+ }
+ if(phase==='break')return new THREE.Vector3(...[breakSpots[i][0],0,breakSpots[i][1]]);
+ if(phase==='meeting')return new THREE.Vector3(...[meetingSpots[i][0],0,meetingSpots[i][1]]);
+ if(phase==='collaboration')return new THREE.Vector3(...[collaborationSpots[i][0],0,collaborationSpots[i][1]]);
+ return home.clone();
+}
+function updateSimulation(now,dt){
  const elapsed=((now-simulationStart)/1000)%120;
- const phase=elapsed<12?'arrival':elapsed<38?'work':elapsed<53?'collaboration':elapsed<70?'break':elapsed<88?'meeting':elapsed<110?'work':'departure';
- const labels={arrival:'Binnenkomst',work:'Aan het werk',collaboration:'Samenwerking',break:'Pauze',meeting:'Teammeeting',departure:'Naar huis'};
- simbar.textContent='TESTDAG · '+String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(Math.floor(elapsed%60)).padStart(2,'0')+' / 02:00 · '+labels[phase].toUpperCase();
+ const phase=phases.find(p=>elapsed<p.until)||phases[0];
+ simbar.textContent='TESTDAG · '+String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(Math.floor(elapsed%60)).padStart(2,'0')+' / 02:00 · '+phase.label.toUpperCase();
  agents.forEach((a,i)=>{
-  let target=a.userData.home.clone();
-  if(phase==='arrival'){target.set(-.2+(i-3)*.28,0,6.5+(i%2)*.35);if(elapsed>5)target.copy(a.userData.home)}
-  if(phase==='collaboration'){const partners=[[-6.0,-3.2],[-5.2,-3.0],[-3.4,1.0],[-2.8,1.8],[3.0,1.2],[4.0,1.4],[5.1,2.1]];target.set(partners[i][0],0,partners[i][1])}
-  if(phase==='break'){target.set(breakSpots[i][0],0,breakSpots[i][1])}
-  if(phase==='meeting'){target.set(meetingSpots[i][0],0,meetingSpots[i][1])}
-  if(phase==='departure'){target.set(-.2+(i-3)*.28,0,6.5+(i%2)*.35)}
-  a.userData.target.copy(target);
-  const dx=target.x-a.position.x,dz=target.z-a.position.z,dist=Math.hypot(dx,dz);
-  const moving=dist>.13;
-  if(moving){a.position.x+=dx*.035;a.position.z+=dz*.035;a.rotation.y=Math.atan2(dx,dz);a.position.y=Math.abs(Math.sin(now/115+i))*Math.min(.11,dist*.06)}
-  else{a.position.y=Math.sin(now/360+i*.9)*.018;a.rotation.y=a.userData.baseRotationY+Math.sin(now/600+i*.9)*.035}
-  a.userData.mode=moving?'walking':phase;
+  const data=a.userData;
+  if(data.phaseName!==phase.name){
+   data.phaseName=phase.name;
+   routeTo(a,choosePhaseTarget(a,phase.name),phase.name);
+  }
+  // Small staggered side-trips during desk work create natural office activity.
+  if(phase.name==='work' && now>data.nextWander && data.path.length===0){
+   const doWander=((Math.floor(now/1000)+i*3)%5===0);
+   if(doWander){
+    const home=data.home;
+    const dx=((i%3)-1)*.38, dz=(i%2?-.55:.48);
+    routeTo(a,new THREE.Vector3(home.x+dx,0,home.z+dz),'work');
+    data.nextWander=now+5500+i*430;
+   }else data.nextWander=now+1800+i*270;
+  }
+  let moving=false;
+  if(data.path.length && data.waypoint<data.path.length){
+   const point=data.path[data.waypoint];
+   const dx=point.x-a.position.x,dz=point.z-a.position.z,dist=Math.hypot(dx,dz);
+   const desired=Math.min(.045,Math.max(.018,dist*.10));
+   data.speed+=(desired-data.speed)*Math.min(1,dt*5);
+   const step=Math.min(dist,data.speed*dt);
+   if(dist>.035){
+    a.position.x+=dx/dist*step;a.position.z+=dz/dist*step;
+    const face=Math.atan2(dx,dz);
+    let diff=((face-a.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
+    a.rotation.y+=diff*Math.min(1,dt*7);
+    moving=true;
+   }else{
+    a.position.x=point.x;a.position.z=point.z;data.waypoint++;
+    if(data.waypoint>=data.path.length){data.path=[];data.speed=0}
+   }
+  }else{
+   data.speed=0;
+   // Idle micro-movements: small shifts and turns, not rigid frozen poses.
+   const idle=Math.sin(now/850+data.idleOffset)*.018;
+   a.rotation.y=data.baseRotationY+idle;
+  }
+  const gait=moving?Math.sin(now/95+i)*.075:Math.sin(now/410+i)*.012;
+  a.position.y=moving?Math.abs(Math.sin(now/105+i))*.045:Math.sin(now/360+i*.9)*.012;
+  // Gentle body/arm/leg motion while walking.
+  if(a.children[0])a.children[0].rotation.x=moving?gait*.35:0;
+  if(a.children[4])a.children[4].rotation.x=moving?gait:0;
+  if(a.children[5])a.children[5].rotation.x=moving?-gait:0;
+  if(a.children[6])a.children[6].rotation.x=moving?-gait:0;
+  if(a.children[7])a.children[7].rotation.x=moving?gait:0;
+  data.mode=moving?'walking':phase.name;
  });
 }
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();updateSimulation(performance.now());renderer.render(scene,camera)}animate();
+const clock=new THREE.Clock();let previousFrame=performance.now();function animate(){requestAnimationFrame(animate);const now=performance.now(),dt=Math.min(.05,(now-previousFrame)/1000);previousFrame=now;updateSimulation(now,dt);renderer.render(scene,camera)}animate();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 </body></html>
