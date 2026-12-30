@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nieuwsbriefbeheer — Bruyenne Productions</title>
+  <style>
+    :root{color-scheme:light;--navy:#14263d;--ink:#172334;--muted:#657184;--line:#dce2e9;--paper:#f5f7fa;--gold:#e5b93f}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 Arial,sans-serif}
+    header{background:var(--navy);color:#fff;padding:26px max(22px,calc((100vw - 980px)/2))}
+    header small{letter-spacing:.16em;font-size:11px;color:#cbd4df}header h1{margin:7px 0 0;font-size:25px;font-weight:600}
+    main{max-width:980px;margin:32px auto;padding:0 20px 60px}.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px;margin:0 0 18px;box-shadow:0 5px 20px #14263d08}
+    h2{font-size:18px;margin:0 0 12px}p{margin:7px 0 14px;color:var(--muted)}label{display:block;font-weight:600;margin:13px 0 6px}
+    input,textarea{width:100%;border:1px solid #cbd3dd;border-radius:7px;padding:12px;font:inherit;color:var(--ink);background:#fff}
+    textarea{min-height:145px;resize:vertical}#draft{min-height:260px}
+    button{border:0;border-radius:7px;background:var(--navy);color:#fff;padding:11px 16px;font:600 14px Arial;cursor:pointer;margin:12px 8px 0 0}
+    button.secondary{background:#e9edf2;color:var(--navy)}button:disabled{opacity:.55;cursor:wait}
+    .status{font-size:13px;color:var(--muted);min-height:22px;margin-top:10px}.error{color:#a52a2a}.success{color:#176b45}
+    .hidden{display:none}.draft-item{border-top:1px solid var(--line);padding:14px 0}.draft-item:first-child{border-top:0}
+    .draft-meta{font-size:12px;color:var(--muted)}.draft-title{font-weight:700;margin:3px 0}.tag{display:inline-block;background:#eef2f6;border-radius:4px;padding:2px 7px;font-size:12px}
+    .topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    @media(max-width:600px){.panel{padding:18px}main{margin-top:18px}header{padding:22px}}
+  </style>
+</head>
+<body>
+  <header><small>BRUYENNE PRODUCTIONS · ADMINISTRATIE</small><h1>Nieuwsbriefbeheer</h1></header>
+  <main>
+    <section class="panel" id="loginPanel">
+      <h2>Beveiligde toegang</h2>
+      <p>Voer de beheerdercode in die ingesteld is in de Script Properties van Apps Script. De code wordt niet opgeslagen.</p>
+      <label for="adminKey">Beheerdercode</label>
+      <input id="adminKey" type="password" autocomplete="current-password">
+      <button id="loginBtn" type="button">Open nieuwsbriefbeheer</button>
+      <div class="status" id="loginStatus" role="status"></div>
+    </section>
+    <div id="workspace" class="hidden">
+      <section class="panel">
+        <h2>1. Kwartaalupdates</h2>
+        <p>Geef de feiten en ontwikkelingen van het afgelopen kwartaal mee. Vermeld gerust welke afdeling erbij hoort. Gemini verzint geen ontbrekende informatie.</p>
+        <label for="updates">Updates en nieuws</label>
+        <textarea id="updates" placeholder="Bijvoorbeeld:&#10;Bruyenne Productions: ...&#10;BL-Studios: ...&#10;Stage Creations: ...&#10;Loopmans &amp; Co: ..."></textarea>
+        <button id="generateBtn" type="button">Laat Gemini een concept schrijven</button>
+        <div class="status" id="generateStatus" role="status"></div>
+      </section>
+      <section class="panel">
+        <h2>2. Controleer en bewerk</h2>
+        <p>Pas de tekst hieronder aan. Er wordt niets verzonden wanneer je een concept opslaat.</p>
+        <label for="draft">Nieuwsbrieftekst</label>
+        <textarea id="draft" placeholder="Het gegenereerde concept verschijnt hier..."></textarea>
+        <button id="saveBtn" type="button">Concept opslaan</button>
+        <div class="status" id="saveStatus" role="status"></div>
+      </section>
+      <section class="panel">
+        <div class="topline"><h2>3. Opgeslagen concepten</h2><button class="secondary" id="refreshBtn" type="button">Vernieuwen</button></div>
+        <p>Verzenden gebeurt voorlopig via het vakje ‘Goedkeuren’ in de tab Nieuwsbrieven van de spreadsheet. Controleer daar eerst de tekst en ontvangersstatus.</p>
+        <div id="draftList">Concepten worden geladen…</div>
+      </section>
+      <button class="secondary" id="logoutBtn" type="button">Afmelden</button>
+    </div>
+  </main>
+  <script>
+    let adminKey = '';
+    const $ = id => document.getElementById(id);
+    function status(id,message,type){const el=$(id);el.textContent=message;el.className='status '+(type||'');}
+    function busy(id,on,label){const b=$(id);b.disabled=on;if(label)b.textContent=label;}
+    function login(){
+      const key=$('adminKey').value.trim();if(!key){status('loginStatus','Vul de beheerdercode in.','error');return;}
+      busy('loginBtn',true,'Controleren…');
+      google.script.run.withSuccessHandler(function(ok){
+        busy('loginBtn',false,'Open nieuwsbriefbeheer');
+        if(!ok){status('loginStatus','De beheerdercode klopt niet.','error');return;}
+        adminKey=key;$('loginPanel').classList.add('hidden');$('workspace').classList.remove('hidden');loadDrafts();
+      }).withFailureHandler(function(err){busy('loginBtn',false,'Open nieuwsbriefbeheer');status('loginStatus',err.message||'Aanmelden mislukt.','error');})
+        .verifyBPNewsletterAdmin_(key);
+    }
+    function generate(){
+      const updates=$('updates').value.trim();if(!updates){status('generateStatus','Vul eerst de kwartaalupdates in.','error');return;}
+      busy('generateBtn',true,'Gemini schrijft…');status('generateStatus','Gemini verwerkt de updates…');
+      google.script.run.withSuccessHandler(function(text){$('draft').value=text;busy('generateBtn',false,'Laat Gemini een concept schrijven');status('generateStatus','Concept aangemaakt. Lees en controleer de tekst.','success');})
+        .withFailureHandler(function(err){busy('generateBtn',false,'Laat Gemini een concept schrijven');status('generateStatus',err.message||'Genereren mislukt.','error');})
+        .adminGenerateBPNewsletter(adminKey,updates);
+    }
+    function save(){
+      const updates=$('updates').value.trim(),newsletter=$('draft').value.trim();
+      if(!updates||!newsletter){status('saveStatus','Updates en nieuwsbrieftekst zijn allebei nodig.','error');return;}
+      busy('saveBtn',true,'Opslaan…');
+      google.script.run.withSuccessHandler(function(result){busy('saveBtn',false,'Concept opslaan');status('saveStatus',result.message||'Concept opgeslagen.','success');loadDrafts();})
+        .withFailureHandler(function(err){busy('saveBtn',false,'Concept opslaan');status('saveStatus',err.message||'Opslaan mislukt.','error');})
+        .adminSaveBPNewsletterDraft(adminKey,updates,newsletter);
+    }
+    function loadDrafts(){
+      $('draftList').textContent='Concepten worden geladen…';
+      google.script.run.withSuccessHandler(function(items){
+        const host=$('draftList');host.replaceChildren();
+        if(!items.length){host.textContent='Er zijn nog geen concepten opgeslagen.';return;}
+        items.forEach(function(item){
+          const box=document.createElement('div');box.className='draft-item';
+          const meta=document.createElement('div');meta.className='draft-meta';meta.textContent=item.aangemaaktOp?new Date(item.aangemaaktOp).toLocaleString('nl-BE'):'Datum onbekend';
+          const title=document.createElement('div');title.className='draft-title';title.textContent='Kwartaalnieuwsbrief';
+          const tag=document.createElement('span');tag.className='tag';tag.textContent=item.status||'Onbekend';
+          const preview=document.createElement('p');preview.textContent=String(item.nieuwsbrief||'').slice(0,240)+(String(item.nieuwsbrief||'').length>240?'…':'');
+          const edit=document.createElement('button');edit.className='secondary';edit.textContent='Open in editor';edit.addEventListener('click',function(){$('updates').value=item.updates||'';$('draft').value=item.nieuwsbrief||'';window.scrollTo({top:0,behavior:'smooth'});});
+          box.append(meta,title,tag,preview,edit);host.append(box);
+        });
+      }).withFailureHandler(function(err){$('draftList').textContent=err.message||'Concepten laden mislukt.';})
+        .adminGetBPNewsletterDrafts(adminKey);
+    }
+    $('loginBtn').addEventListener('click',login);$('generateBtn').addEventListener('click',generate);
+    $('saveBtn').addEventListener('click',save);$('refreshBtn').addEventListener('click',loadDrafts);
+    $('logoutBtn').addEventListener('click',function(){adminKey='';$('adminKey').value='';$('workspace').classList.add('hidden');$('loginPanel').classList.remove('hidden');status('loginStatus','Je bent afgemeld.');});
+  </script>
+</body>
+</html>
