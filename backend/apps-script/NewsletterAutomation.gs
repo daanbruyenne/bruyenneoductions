@@ -113,6 +113,10 @@ function generateBPNewsletter_(updates) {
   return String(text).trim();
 }
 
+function adminAuthenticateNewsletter(key) {
+  return verifyBPNewsletterAdmin_(key);
+}
+
 function verifyBPNewsletterAdmin_(key) {
   const saved = PropertiesService.getScriptProperties().getProperty('NEWSLETTER_ADMIN_KEY');
   return !!saved && !!key && String(saved) === String(key);
@@ -144,7 +148,7 @@ function adminGetBPNewsletterDrafts(key) {
   const index = function(name) { return headers.indexOf(name); };
   return values.slice(1).map(function(row, i) {
     return {
-      row: i + 2, aangemaaktOp: row[index('Aangemaakt op')],
+      row: i + 2, aangemaaktOp: row[index('Aangemaakt op')] ? new Date(row[index('Aangemaakt op')]).toISOString() : '',
       updates: row[index('Updates')], nieuwsbrief: row[index('Nieuwsbrief')],
       status: row[index('Status')], verzondenOp: row[index('Verzonden op')]
     };
