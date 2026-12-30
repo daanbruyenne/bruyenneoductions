@@ -145,7 +145,7 @@ function adminGetBPNewsletterDrafts(key) {
   return values.slice(1).map(function(row, i) {
     return {
       row: i + 2, aangemaaktOp: row[index('Aangemaakt op')],
-      updates: row[index('Updates)], nieuwsbrief: row[index('Nieuwsbrief')],
+      updates: row[index('Updates')], nieuwsbrief: row[index('Nieuwsbrief')],
       status: row[index('Status')], verzondenOp: row[index('Verzonden op')]
     };
   }).reverse();
