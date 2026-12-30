@@ -41,7 +41,7 @@ function sendNewsletterDoubleOptInEmail_(email) {
       'Heb je je niet zelf ingeschreven? Dan kan je deze e-mail negeren.',
       '',
       'Bruyenne Productions'
-    ].join('\\n'),
+    ].join('\n'),
     htmlBody: '<p>Bedankt voor je interesse in Bruyenne Productions.</p>' +
       '<p><a href="' + confirmationUrl + '">Bevestig mijn inschrijving</a></p>' +
       '<p>Deze link is 48 uur geldig. Je wordt pas ingeschreven nadat je de bevestiging afrondt.</p>' +
