@@ -286,12 +286,21 @@ const meetingSpots=[[3.8,-4.2],[4.8,-5.1],[5.9,-4.2],[6.8,-5.1],[6.8,-3.3],[5.0,
 const breakSpots=[[-7.6,4.0],[-6.3,3.8],[-5.0,4.0],[-7.4,6.1],[-5.9,6.3],[-4.5,5.7],[-8.3,5.3]];
 const collaborationSpots=[[-6.0,-3.2],[-5.2,-3.0],[-3.4,1.0],[-2.8,1.8],[3.0,1.2],[4.0,1.4],[5.1,2.1]];
 // Elke testdag krijgt een andere samenwerkingsindeling en een andere vertrekvolgorde.
-let scheduleCycle=-1, collaborationAssignments=[], phaseDelays=[];
+let scheduleCycle=-1, collaborationAssignments=[], phaseDelays=[], activeCollaboration=null;
+const collaborationTasks=[
+ {title:'Campagneplanning',members:['Maya','Sophie','Parker'],room:'meeting'},
+ {title:'Contentproductie',members:['Sophie','Charlie','Daisy'],room:'studio'},
+ {title:'Resultaten bespreken',members:['Maya','Alex'],room:'meeting'},
+ {title:'Communityfeedback verwerken',members:['Cameron','Sophie','Maya'],room:'meeting'},
+ {title:'Creatieve campagne-uitwerking',members:['Charlie','Daisy','Maya'],room:'studio'},
+ {title:'Projectdeadlines afstemmen',members:['Parker','Maya','Charlie'],room:'meeting'},
+ {title:'Social format voorbereiden',members:['Sophie','Charlie'],room:'studio'}
+];
 function shuffle(items){const copy=[...items];for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}return copy;}
 function createDailySchedule(cycle){
  scheduleCycle=cycle;
- const spots=shuffle(collaborationSpots);
- collaborationAssignments=spots;
+ activeCollaboration=collaborationTasks[Math.floor(Math.random()*collaborationTasks.length)];
+ collaborationAssignments=shuffle(collaborationSpots);
  phaseDelays=people.map(()=>Math.random()*5.5);
 }
 const phases=[
@@ -335,7 +344,11 @@ function choosePhaseTarget(a,phase){
  }
  if(phase==='break')return new THREE.Vector3(...[breakSpots[i][0],0,breakSpots[i][1]]);
  if(phase==='meeting')return new THREE.Vector3(...[meetingSpots[i][0],0,meetingSpots[i][1]]);
- if(phase==='collaboration'){const spot=collaborationAssignments[i]||collaborationSpots[i];return new THREE.Vector3(spot[0],0,spot[1]);}
+ if(phase==='collaboration'){
+  if(!activeCollaboration || !activeCollaboration.members.includes(people[i].name))return home.clone();
+  const spot=collaborationAssignments[i]||collaborationSpots[i];
+  return new THREE.Vector3(spot[0],0,spot[1]);
+ }
  return home.clone();
 }
 function updateSimulation(now,dt){
@@ -344,7 +357,7 @@ function updateSimulation(now,dt){
  const elapsed=totalElapsed%120;
  if(cycle!==scheduleCycle)createDailySchedule(cycle);
  const phase=phases.find(p=>elapsed<p.until)||phases[0];
- simbar.textContent='TESTDAG · '+String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(Math.floor(elapsed%60)).padStart(2,'0')+' / 02:00 · '+phase.label.toUpperCase();
+ simbar.textContent='TESTDAG · '+String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(Math.floor(elapsed%60)).padStart(2,'0')+' / 02:00 · '+phase.label.toUpperCase()+(phase.name==='collaboration'&&activeCollaboration?' · '+activeCollaboration.title.toUpperCase():'');
  agents.forEach((a,i)=>{
   const data=a.userData;
   if(data.phaseName!==phase.name){
