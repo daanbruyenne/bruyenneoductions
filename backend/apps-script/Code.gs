@@ -89,6 +89,7 @@ function handleNewsletter_(data) {
   if (!alreadyActive) {
     try {
       sendNewsletterConfirmation_(email);
+      sendNewsletterAdminNotification_(email);
       logEvent_('NEWSLETTER', 'OK', email);
     } catch (mailError) { logEvent_('NEWSLETTER', 'STORED_EMAIL_ERROR', mailError.message); }
   }
