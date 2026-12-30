@@ -139,7 +139,7 @@ function renderUnsubscribeConfirmation_(params) {
     '<main style="font:16px Arial,sans-serif;max-width:560px;margin:12vh auto;padding:24px">' +
     '<h1>Uitschrijven voor de nieuwsbrief</h1>' +
     '<p>Bevestig dat je geen nieuwsbriefupdates meer wilt ontvangen op <strong>' + safeEmail + '</strong>.</p>' +
-    '<form method="post" action="' + escapeHtml_(actionUrl) + '">' +
+    '<form method="post" target="_top" action="' + escapeHtml_(actionUrl) + '">' +
     '<input type="hidden" name="action" value="unsubscribe">' +
     '<input type="hidden" name="email" value="' + safeEmail + '">' +
     '<input type="hidden" name="token" value="' + safeToken + '">' +
