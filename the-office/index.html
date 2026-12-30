@@ -28,7 +28,7 @@ button{font:inherit;color:inherit;cursor:pointer}.app{height:100vh;display:grid;
  <section class="stage" id="stage">
   <canvas id="officeCanvas" aria-label="Isometrisch 3D-kantoor met zeven medewerkers"></canvas>
   <div class="scene-tools"><button id="zoomIn" title="Inzoomen">＋</button><button id="zoomOut" title="Uitzoomen">−</button><button id="resetView" title="Reset beeld">⟳</button></div>
-  <div class="floor-tabs"><div class="floor-tab active"><b>Gelijkvloers · Bureau</b><span>7 medewerkers · 5 werkzones</span></div><div class="floor-tab"><b>Vergaderruimte</b><span>2 taken · 1 bespreking</span></div><div class="floor-tab"><b>Ontspanningsruimte</b><span>Pauzeruimte</span></div></div>
+  <div class="floor-tabs"><div class="floor-tab active"><b>Gelijkvloers · Bureau</b><span>7 medewerkers · 4 aparte ruimtes</span></div><div class="floor-tab"><b>Vergaderruimte</b><span>2 taken · 1 bespreking</span></div><div class="floor-tab"><b>Ontspanningsruimte</b><span>Pauzeruimte</span></div></div>
   <div class="tooltip" id="tooltip"></div><div class="toast" id="toast"></div>
  </section>
 </main>
@@ -149,7 +149,7 @@ const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),tooltip=docume
 let selected=null,zoom=1;
 function select(p){selected=p;document.querySelectorAll('.member').forEach(el=>el.classList.toggle('selected',el.dataset.name===p.name));detail.innerHTML='<b>'+p.name+' · '+p.role+'</b><p>'+p.task+'</p>';agents.forEach(a=>{const s=a.children[a.children.length-1];s.material.opacity=a.userData.person===p?1:.8})}
 people.forEach(p=>{const b=document.createElement('button');b.className='member';b.dataset.name=p.name;b.innerHTML='<span class="avatar" style="background:#'+p.shirt.toString(16)+'">'+p.initials+'</span><span class="membertext"><b>'+p.name+'</b><small>'+p.role+'</small></span><span class="status">● Werkt</span>';b.addEventListener('click',()=>select(p));team.appendChild(b)});
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);const aspect=w/h;const view=13.8/zoom;camera.left=-view*aspect/2;camera.right=view*aspect/2;camera.top=view/2;camera.bottom=-view/2;camera.updateProjectionMatrix()}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);const aspect=w/h;const view=15.8/zoom;camera.left=-view*aspect/2;camera.right=view*aspect/2;camera.top=view/2;camera.bottom=-view/2;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);resize();
 canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(agents,true);const hit=hits.find(h=>h.object.parent?.userData.person||h.object.parent?.parent?.userData.person);canvas.style.cursor=hit?'pointer':'default';if(hit){const root=hit.object.parent.userData.person?hit.object.parent:hit.object.parent.parent;tooltip.style.display='block';tooltip.textContent=root.userData.person.name;tooltip.style.left=(e.clientX-r.left+12)+'px';tooltip.style.top=(e.clientY-r.top+12)+'px'}else tooltip.style.display='none'});
 canvas.addEventListener('click',()=>{raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(agents,true);for(const h of hits){let o=h.object;while(o&&!o.userData.person)o=o.parent;if(o?.userData.person){select(o.userData.person);break}}});
