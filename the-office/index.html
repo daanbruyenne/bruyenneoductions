@@ -174,7 +174,7 @@ canvas.addEventListener('pointermove',e=>{
  raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(agents,true);
  const hit=hits.find(h=>h.object.parent?.userData.person||h.object.parent?.parent?.userData.person);
  zoneRaycaster.setFromCamera(pointer,camera);const zoneHit=zoneRaycaster.intersectObjects(zoneMeshes,false)[0];
- zoneMeshes.forEach(z=>{z.material.opacity=z===zoneHit?.object?.userData?.zoneName? .28:.13});
+ zoneMeshes.forEach(z=>{z.material.opacity=z===zoneHit?.object? .3:.13});
  if(zoneHit){zoneHit.object.material.opacity=.3;canvas.style.cursor='pointer'}else canvas.style.cursor=hit?'pointer':'default';
  if(hit){const root=hit.object.parent.userData.person?hit.object.parent:hit.object.parent.parent;tooltip.style.display='block';tooltip.textContent=root.userData.person.name;tooltip.style.left=(e.clientX-r.left+12)+'px';tooltip.style.top=(e.clientY-r.top+12)+'px'}
  else if(zoneHit){tooltip.style.display='block';tooltip.textContent=zoneHit.object.userData.zoneName;tooltip.style.left=(e.clientX-r.left+12)+'px';tooltip.style.top=(e.clientY-r.top+12)+'px'}
