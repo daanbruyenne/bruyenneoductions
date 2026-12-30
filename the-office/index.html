@@ -1,54 +1,123 @@
 <!doctype html>
-<html lang="en">
+<html lang="nl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101923"><meta name="description" content="THE OFFICE — Bruyenne Productions digital headquarters">
+<meta name="theme-color" content="#172b35"><meta name="description" content="THE OFFICE — Bruyenne Productions">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>THE OFFICE — Bruyenne Productions</title>
 <style>
-:root{--bg:#101923;--panel:#172431;--panel2:#1d2d3b;--line:#314554;--text:#edf3f5;--muted:#91a5b1;--gold:#e8bd62;--green:#83c69b;--blue:#8eb9db}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 48% -15%,#294252 0,#101923 55%);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,sans-serif;min-height:100vh}
-button{font:inherit;color:inherit;cursor:pointer}.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}.side{background:#111c26;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:26px}.brand{font-weight:900;letter-spacing:.13em;font-size:19px}.brand small{display:block;color:var(--gold);font-size:9px;letter-spacing:.2em;margin-top:5px}.nav{display:grid;gap:7px}.nav button{background:transparent;border:0;text-align:left;padding:11px 12px;border-radius:8px;color:var(--muted)}.nav button.active,.nav button:hover{background:#263947;color:white}.side-note{margin-top:auto;color:var(--muted);font-size:11px}.main{padding:25px clamp(16px,3vw,42px);max-width:1600px;width:100%;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.eyebrow{color:var(--gold);font-size:10px;font-weight:800;letter-spacing:.2em}.top h1{font-size:27px;margin:4px 0 0}.online{border:1px solid #42644f;background:#1b352b;color:#a8e0b7;border-radius:30px;padding:7px 12px;font-size:11px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}.stat,.panel{background:linear-gradient(145deg,#1c2b38,#17232e);border:1px solid var(--line);border-radius:12px}.stat{padding:14px 16px}.stat span{color:var(--muted);font-size:11px}.stat strong{display:block;font-size:23px;margin-top:4px}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.8fr);gap:16px}.panel{padding:17px;min-width:0}.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.panel h2{font-size:14px;margin:0;letter-spacing:.04em}.hint{color:var(--muted);font-size:10px}.office{height:470px;position:relative;overflow:hidden;border-radius:9px;background:linear-gradient(135deg,#263d47,#1b303a);border:1px solid #45606b;perspective:900px}.floor{position:absolute;inset:30px 7% 25px;transform:rotateX(53deg) rotateZ(-0deg) scale(1.05);transform-style:preserve-3d;background-color:#71817d;background-image:linear-gradient(90deg,rgba(26,48,54,.22) 1px,transparent 1px),linear-gradient(rgba(26,48,54,.22) 1px,transparent 1px);background-size:42px 42px;border:8px solid #3e565b;box-shadow:0 18px 0 #15252d,0 30px 35px #0b141a;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:8px;padding:12px}.room{position:relative;border:2px solid rgba(28,51,58,.65);background:rgba(207,205,166,.18);display:flex;align-items:center;justify-content:center;min-width:0}.room:after{content:attr(data-room);position:absolute;bottom:5px;left:6px;color:#20333a;font-size:9px;font-weight:900;letter-spacing:.07em}.desk{width:62px;height:34px;background:#986c4c;border:3px solid #5e4639;box-shadow:0 7px 0 #533c32;position:relative;display:grid;place-items:center;font-size:20px;transform:translateY(-8px)}.desk:before{content:"";position:absolute;width:25px;height:10px;background:#243744;border:2px solid #d5b66d;top:-15px;left:16px}.person{position:absolute;top:-30px;font-size:21px;filter:drop-shadow(0 3px 1px #25343b)}.room.big{grid-column:span 2}.room.meeting{grid-column:span 2;grid-row:span 2;background:rgba(149,184,177,.2)}.room.meeting .desk{width:95px;border-radius:50%;height:34px}.floor-label{position:absolute;top:13px;left:14px;color:#dce7e5;font-size:10px;letter-spacing:.12em;font-weight:800}.office-tip{position:absolute;bottom:12px;right:13px;color:#d6e0df;font-size:10px;background:#14252dcc;padding:6px 9px;border-radius:5px}.agents{display:grid;gap:9px}.agent{width:100%;display:flex;align-items:center;gap:11px;text-align:left;background:#1d2d3a;border:1px solid #344b5a;border-radius:9px;padding:10px}.agent:hover{border-color:var(--gold);background:#263a48}.avatar{width:39px;height:39px;display:grid;place-items:center;background:#344b58;border:2px solid #58717d;border-radius:7px;font-size:21px;flex:none}.agent-info{flex:1;min-width:0}.agent-info b{display:block;font-size:12px}.agent-info small{color:var(--muted);font-size:10px}.status{font-size:9px;color:var(--green);white-space:nowrap}.feed{margin-top:16px}.feed-item{padding:10px 0;border-top:1px solid #2b3d49;font-size:11px;color:#c5d2d8}.feed-item b{color:#fff}.feed-item time{display:block;color:var(--muted);font-size:9px;margin-top:2px}.action{background:#d9ad54;color:#18232a;border:0;border-radius:7px;padding:8px 11px;font-size:11px;font-weight:800}.action:hover{background:#f0c66f}.footer{color:#6f8490;font-size:10px;text-align:center;margin-top:18px}
-@media(max-width:900px){.app{grid-template-columns:1fr}.side{padding:13px 16px;flex-direction:row;align-items:center;justify-content:space-between;border-right:0;border-bottom:1px solid var(--line)}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:8px}.side-note{display:none}.layout{grid-template-columns:1fr}.office{height:390px}}
-@media(max-width:520px){.stats{grid-template-columns:1fr 1fr}.stat:last-child{display:none}.top h1{font-size:22px}.office{height:330px}.floor{inset:45px 2% 25px;padding:7px;gap:5px;background-size:30px 30px}.desk{transform:scale(.75) translateY(-8px)}.room:after{font-size:7px}.panel{padding:12px}}
+:root{--ink:#172a32;--ink2:#203943;--panel:#294650;--line:#46616a;--cream:#f1e7c9;--muted:#a9bbb1;--lime:#b5d68b;--gold:#e4bd70;--pixel:4px}
+*{box-sizing:border-box}html{background:var(--ink)}body{margin:0;min-height:100vh;background:#172b35;color:var(--cream);font:14px/1.45 "Courier New",monospace;image-rendering:pixelated}
+button{font:inherit;color:inherit;cursor:pointer}.shell{min-height:100vh;display:grid;grid-template-columns:224px 1fr}.sidebar{background:#14252d;border-right:4px solid #304a52;padding:24px 16px;display:flex;flex-direction:column;gap:26px}.brand{font-weight:1000;font-size:23px;letter-spacing:2px;line-height:1}.brand small{display:block;color:var(--gold);font-size:9px;letter-spacing:2px;margin-top:9px}.nav{display:grid;gap:7px}.nav button{background:transparent;border:0;border-left:4px solid transparent;text-align:left;padding:12px;color:#a9bbb1}.nav button.active,.nav button:hover{background:#263f49;border-left-color:var(--gold);color:var(--cream)}.sidebottom{margin-top:auto;color:#7e9997;font-size:10px;line-height:1.8}.main{width:100%;max-width:1600px;margin:auto;padding:25px clamp(16px,3vw,40px)}.top{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:20px}.kicker{color:var(--gold);font-size:10px;letter-spacing:3px;font-weight:bold}.top h1{font-size:clamp(22px,3vw,34px);margin:7px 0 0;letter-spacing:1px}.online{background:#294a3d;border:2px solid #52745c;color:#c5e7a5;padding:8px 11px;font-size:10px;white-space:nowrap;box-shadow:4px 4px 0 #0f2027}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.stat{background:#203943;border:2px solid #46616a;box-shadow:4px 4px 0 #101e25;padding:11px 14px}.stat span{color:#a9bbb1;font-size:9px;letter-spacing:1px}.stat strong{display:block;font-size:23px;margin-top:3px;color:var(--cream)}.columns{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,.75fr);gap:14px}.panel{background:#203943;border:2px solid #46616a;box-shadow:5px 5px 0 #101e25;padding:14px;min-width:0}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.panelhead h2{font-size:12px;letter-spacing:2px;margin:0}.micro{font-size:9px;color:#9eb3aa}.scene-wrap{background:#a9b48c;border:4px solid #152a31;box-shadow:inset 0 0 0 4px #d2c99e;overflow:hidden;position:relative}.scene{display:block;width:100%;height:auto;min-height:330px;shape-rendering:crispEdges;image-rendering:pixelated}.scene .hotspot{cursor:pointer;outline:none}.scene .hotspot:hover .glow,.scene .hotspot:focus .glow{opacity:.8}.scene .glow{fill:#fff0a8;opacity:0;pointer-events:none}.scene .tiny-label{font: bold 10px "Courier New",monospace;fill:#253d3b;letter-spacing:1px}.scene-caption{display:flex;justify-content:space-between;gap:10px;background:#172d35;padding:9px 11px;font-size:9px;color:#b5c5b6}.scene-caption b{color:var(--gold)}.team{display:grid;gap:7px}.employee{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#294650;border:2px solid #46616a;padding:8px;box-shadow:3px 3px 0 #14252d}.employee:hover,.employee.selected{border-color:var(--gold);background:#34545b}.portrait{width:38px;height:38px;flex:none;display:grid;place-items:center;background:#d6c99c;border:2px solid #182e35;color:#172a32;font-weight:bold;font-size:12px;box-shadow:inset -4px -4px 0 #9c9b76}.personname{font-weight:bold;font-size:12px;display:block}.role{font-size:9px;color:#b5c5b6;display:block}.state{margin-left:auto;color:var(--lime);font-size:8px;white-space:nowrap}.detail{margin-top:11px;padding:10px;background:#172d35;border:2px solid #46616a;min-height:76px}.detail strong{color:var(--gold);font-size:11px}.detail p{margin:5px 0 0;color:#bdc9b9;font-size:10px}.feed{margin-top:14px}.feeditem{padding:9px 0;border-top:1px solid #46616a;color:#c4d0bd;font-size:10px}.feeditem b{color:var(--cream)}.feeditem time{display:block;color:#8da49a;font-size:8px;margin-top:3px}.pixelbutton{background:var(--gold);color:#1c3035;border:0;padding:9px 12px;font-weight:bold;font-size:10px;box-shadow:3px 3px 0 #8e6e3c}.pixelbutton:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #8e6e3c}.footer{text-align:center;color:#718d88;font-size:9px;margin-top:18px;letter-spacing:1px}
+@media(max-width:980px){.shell{grid-template-columns:1fr}.sidebar{padding:13px 15px;flex-direction:row;align-items:center;justify-content:space-between;border-right:0;border-bottom:4px solid #304a52}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:8px}.sidebottom{display:none}.columns{grid-template-columns:1fr}.team{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.main{padding:16px 12px}.top{align-items:start}.online{font-size:8px;padding:6px}.stats{gap:6px}.stat{padding:9px}.stat strong{font-size:19px}.stat span{font-size:8px}.panel{padding:9px}.scene{min-height:230px}.team{grid-template-columns:1fr 1fr}.employee{gap:6px;padding:6px}.portrait{width:30px;height:30px}.state{display:none}}
 </style>
 </head>
 <body>
-<div class="app">
-<aside class="side"><div class="brand">THE OFFICE<small>BRUYENNE PRODUCTIONS</small></div><nav class="nav"><button class="active">⌂ &nbsp; Office</button><button onclick="notify('The employee directory is being prepared.')">▦ &nbsp; Employees</button><button onclick="notify('The task board is coming in the next build.')">✓ &nbsp; Tasks</button><button onclick="notify('The content calendar is coming in the next build.')">▣ &nbsp; Content</button></nav><div class="side-note">INTERNAL WORKSPACE<br>Prototype 0.1 · Visual preview</div></aside>
+<div class="shell">
+<aside class="sidebar"><div class="brand">THE OFFICE<small>BRUYENNE PRODUCTIONS</small></div><nav class="nav"><button class="active">▣ &nbsp; Office</button><button onclick="toast('De medewerkersruimte komt in een volgende update.')">▦ &nbsp; Employees</button><button onclick="toast('Het takenbord komt in een volgende update.')">▤ &nbsp; Tasks</button><button onclick="toast('De contentkalender komt in een volgende update.')">▦ &nbsp; Content</button></nav><div class="sidebottom">INTERNAL WORKSPACE<br>BUILD 0.2 · PIXEL OFFICE</div></aside>
 <main class="main">
-<header class="top"><div><div class="eyebrow">DIGITAL HEADQUARTERS</div><h1>Good afternoon, Daan.</h1></div><div class="online">● OFFICE ONLINE</div></header>
-<section class="stats"><div class="stat"><span>TEAM MEMBERS</span><strong>07</strong></div><div class="stat"><span>ACTIVE TASKS</span><strong>03</strong></div><div class="stat"><span>AWAITING APPROVAL</span><strong>02</strong></div></section>
-<div class="layout"><section class="panel"><div class="panel-head"><h2>THE OFFICE FLOOR</h2><span class="hint">ISOMETRIC VIEW · CLICK A DESK</span></div>
-<div class="office"><div class="floor-label">BRUYENNE HQ · FLOOR 01</div><div class="floor">
-<div class="room big" data-room="MANAGEMENT"><div class="desk"><span class="person">🧑🏻‍💼</span>💻</div></div>
-<div class="room" data-room="MARKETING"><div class="desk"><span class="person">👩🏻‍💼</span>📋</div></div>
-<div class="room" data-room="SOCIAL"><div class="desk"><span class="person">👩🏼‍💻</span>📱</div></div>
-<div class="room" data-room="CREATIVE"><div class="desk"><span class="person">🧑🏽‍🎨</span>🎨</div></div>
-<div class="room meeting" data-room="MEETING ROOM"><div class="desk">🗂️</div></div>
-<div class="room" data-room="ANALYTICS"><div class="desk"><span class="person">🧑🏻‍💻</span>📊</div></div>
-<div class="room" data-room="PLANNING"><div class="desk"><span class="person">🧑🏼‍💼</span>🗓️</div></div>
-<div class="room" data-room="COMMUNITY"><div class="desk"><span class="person">🧑🏾‍💻</span>💬</div></div>
-</div><div class="office-tip">Select an employee to view profile ↗</div></div>
-<div class="feed"><div class="panel-head"><h2>ACTIVITY FEED</h2><span class="hint">LATEST UPDATES</span></div><div id="feed"><div class="feed-item"><b>THE OFFICE</b> is ready for its first workday.<time>Just now</time></div><div class="feed-item"><b>Sophie</b> joined as Social Media Operations Manager.<time>Today</time></div><div class="feed-item"><b>Maya</b> joined as Marketing Manager.<time>Today</time></div></div></div>
+<header class="top"><div><div class="kicker">BRUYENNE PRODUCTIONS · DIGITAL HQ</div><h1>Welcome to the office.</h1></div><div class="online">● &nbsp; OFFICE OPEN</div></header>
+<section class="stats"><div class="stat"><span>TEAM MEMBERS</span><strong>07</strong></div><div class="stat"><span>ACTIVE TASKS</span><strong>03</strong></div><div class="stat"><span>NEEDS YOUR APPROVAL</span><strong>02</strong></div></section>
+<div class="columns">
+<section class="panel"><div class="panelhead"><h2>FLOOR 01 — THE OFFICE</h2><span class="micro">ISOMETRIC PIXEL WORLD</span></div>
+<div class="scene-wrap">
+<svg class="scene" viewBox="0 0 820 570" role="img" aria-label="Isometrisch pixelart kantoor met werkplekken, vergaderruimte en medewerkers">
+<defs>
+<pattern id="tiles" width="64" height="56" patternUnits="userSpaceOnUse"><path d="M32 0L64 28 32 56 0 28Z" fill="none" stroke="#8c9a78" stroke-width="2"/></pattern>
+<pattern id="wall" width="24" height="18" patternUnits="userSpaceOnUse"><path d="M0 0H24M0 9H24M12 0V9M0 9V18" stroke="#c6bd91" stroke-width="1"/></pattern>
+</defs>
+<!-- soft background and cast shadow -->
+<rect width="820" height="570" fill="#aab58d"/>
+<path d="M100 260L411 91 742 274 427 454Z" fill="#657b68" opacity=".35"/>
+<!-- floor base, true isometric diamond -->
+<path d="M90 254L410 78 754 269 430 455Z" fill="#d0c69a" stroke="#263f42" stroke-width="9"/>
+<path d="M90 254L430 455 430 489 90 286Z" fill="#657d68" stroke="#263f42" stroke-width="8"/>
+<path d="M430 455L754 269 754 303 430 489Z" fill="#425e58" stroke="#263f42" stroke-width="8"/>
+<path d="M90 254L410 78 754 269 430 455Z" fill="url(#tiles)"/>
+<!-- back wall -->
+<path d="M90 254L410 78 410 15 90 191Z" fill="#54736d" stroke="#263f42" stroke-width="8"/>
+<path d="M90 191L410 15 410 78 90 254Z" fill="url(#wall)" opacity=".4"/>
+<!-- right wall -->
+<path d="M410 78L754 269 754 205 410 15Z" fill="#385b59" stroke="#263f42" stroke-width="8"/>
+<path d="M410 15L754 205 754 269 410 78Z" fill="url(#wall)" opacity=".32"/>
+<!-- windows -->
+<g stroke="#203b42" stroke-width="7"><path d="M139 211L139 161 220 116 220 166Z" fill="#a8d1c0"/><path d="M242 154L242 104 323 60 323 110Z" fill="#a8d1c0"/><path d="M470 111L470 63 534 99 534 147Z" fill="#a8d1c0"/><path d="M566 165L566 117 630 153 630 201Z" fill="#a8d1c0"/></g>
+<g stroke="#5d847c" stroke-width="4"><path d="M179 139V188M139 186L220 141M282 82V132M242 129L323 84M502 82V129M470 87L534 123M598 135V182M566 141L630 177"/></g>
+<!-- wall sign -->
+<path d="M315 43L403 0 494 51 406 101Z" fill="#233e42" stroke="#172f35" stroke-width="5"/>
+<text x="405" y="52" text-anchor="middle" fill="#f1e7c9" font-size="17" font-weight="bold" letter-spacing="3">THE OFFICE</text>
+<!-- left desk cluster: marketing -->
+<g transform="translate(178 260)">
+<path d="M0 28L57 -3 126 36 68 68Z" fill="#815d45" stroke="#3b4140" stroke-width="5"/>
+<path d="M0 28V46L68 86V68Z" fill="#5a4538" stroke="#3b4140" stroke-width="4"/><path d="M68 68V86L126 54V36Z" fill="#694c3b" stroke="#3b4140" stroke-width="4"/>
+<path d="M43 13L69 -1 94 13 68 28Z" fill="#263e4a" stroke="#d7c88e" stroke-width="4"/><path d="M68 28V39" stroke="#263e4a" stroke-width="5"/>
+<rect x="14" y="42" width="18" height="12" fill="#d6b66f"/><path d="M18 45H28M18 49H25" stroke="#5b4b37" stroke-width="2"/>
+</g>
+<!-- social desk -->
+<g transform="translate(354 204)">
+<path d="M0 28L57 -3 126 36 68 68Z" fill="#815d45" stroke="#3b4140" stroke-width="5"/><path d="M0 28V46L68 86V68Z" fill="#5a4538" stroke="#3b4140" stroke-width="4"/><path d="M68 68V86L126 54V36Z" fill="#694c3b" stroke="#3b4140" stroke-width="4"/>
+<path d="M42 13L69 -2 96 13 69 29Z" fill="#263e4a" stroke="#d7c88e" stroke-width="4"/><path d="M69 29V39" stroke="#263e4a" stroke-width="5"/>
+<rect x="93" y="24" width="14" height="20" fill="#b9d8bd" stroke="#3d5143" stroke-width="3"/>
+</g>
+<!-- creative workstation -->
+<g transform="translate(514 293)">
+<path d="M0 25L54 -5 119 32 65 62Z" fill="#815d45" stroke="#3b4140" stroke-width="5"/><path d="M0 25V43L65 80V62Z" fill="#5a4538" stroke="#3b4140" stroke-width="4"/><path d="M65 62V80L119 50V32Z" fill="#694c3b" stroke="#3b4140" stroke-width="4"/>
+<path d="M36 10L60 -4 84 10 60 24Z" fill="#263e4a" stroke="#d7c88e" stroke-width="4"/><path d="M60 24V35" stroke="#263e4a" stroke-width="5"/>
+</g>
+<!-- meeting table -->
+<g transform="translate(360 350)">
+<path d="M-65 0L0 -37 76 7 9 45Z" fill="#b47d50" stroke="#4b4036" stroke-width="5"/>
+<path d="M-65 0V15L9 60V45Z" fill="#76513d" stroke="#4b4036" stroke-width="4"/><path d="M9 45V60L76 22V7Z" fill="#8d6044" stroke="#4b4036" stroke-width="4"/>
+<path d="M-14 -7L2 -16 18 -7 2 2Z" fill="#e1cf9d"/><path d="M20 11L35 2 49 10 34 19Z" fill="#e1cf9d"/>
+</g>
+<!-- filing cabinet and plants -->
+<g><path d="M115 315L145 298 176 316 145 334Z" fill="#6c8271"/><path d="M115 315V356L145 374V334Z" fill="#425c51" stroke="#263f42" stroke-width="4"/><path d="M145 334V374L176 356V316Z" fill="#314b46" stroke="#263f42" stroke-width="4"/><path d="M126 329L145 340 164 329M126 344L145 355 164 344" stroke="#d5bf83" stroke-width="3"/></g>
+<g transform="translate(640 370)"><path d="M0 0L20 -11 41 1 21 13Z" fill="#b17c4d"/><path d="M0 0V20L21 33V13Z" fill="#815b3f"/><path d="M21 13V33L41 21V1Z" fill="#684b38"/><path d="M20 1V-45M20 -25L3 -39M20 -18L37 -36M20 -32L9 -51" stroke="#355d42" stroke-width="7"/><path d="M20 -42L10 -57 22 -61 31 -48Z" fill="#5f8c56"/></g>
+<!-- pixel people sprite 1 Maya -->
+<g class="hotspot" data-agent="Maya" tabindex="0" role="button" aria-label="Open Maya profile" transform="translate(239 249)">
+<ellipse class="glow" cx="0" cy="8" rx="39" ry="19"/><path d="M-12 0H12V17H-12Z" fill="#bd8a61" stroke="#263a3c" stroke-width="3"/><path d="M-10 -14H10V0H-10Z" fill="#d8ad83" stroke="#263a3c" stroke-width="3"/><path d="M-12 -17H12V-9H-12Z" fill="#654b3e"/><rect x="-7" y="-7" width="4" height="4" fill="#263a3c"/><rect x="4" y="-7" width="4" height="4" fill="#263a3c"/><path d="M-15 17H-7V25H-15ZM7 17H15V25H7Z" fill="#344b56"/>
+</g>
+<!-- Sophie -->
+<g class="hotspot" data-agent="Sophie" tabindex="0" role="button" aria-label="Open Sophie profile" transform="translate(415 195)">
+<ellipse class="glow" cx="0" cy="8" rx="39" ry="19"/><path d="M-12 0H12V17H-12Z" fill="#d5a77e" stroke="#263a3c" stroke-width="3"/><path d="M-10 -14H10V0H-10Z" fill="#edc79d" stroke="#263a3c" stroke-width="3"/><path d="M-12 -17H12V-9H-12Z" fill="#5b3e34"/><rect x="-7" y="-7" width="4" height="4" fill="#263a3c"/><rect x="4" y="-7" width="4" height="4" fill="#263a3c"/><path d="M-15 17H-7V25H-15ZM7 17H15V25H7Z" fill="#344b56"/>
+</g>
+<!-- Daisy -->
+<g class="hotspot" data-agent="Daisy" tabindex="0" role="button" aria-label="Open Daisy profile" transform="translate(568 285)">
+<ellipse class="glow" cx="0" cy="8" rx="39" ry="19"/><path d="M-12 0H12V17H-12Z" fill="#b77c58" stroke="#263a3c" stroke-width="3"/><path d="M-10 -14H10V0H-10Z" fill="#d4a17c" stroke="#263a3c" stroke-width="3"/><path d="M-12 -17H12V-9H-12Z" fill="#292c36"/><rect x="-7" y="-7" width="4" height="4" fill="#263a3c"/><rect x="4" y="-7" width="4" height="4" fill="#263a3c"/><path d="M-15 17H-7V25H-15ZM7 17H15V25H7Z" fill="#344b56"/>
+</g>
+<!-- Charlie -->
+<g class="hotspot" data-agent="Charlie" tabindex="0" role="button" aria-label="Open Charlie profile" transform="translate(365 324)">
+<ellipse class="glow" cx="0" cy="8" rx="39" ry="19"/><path d="M-12 0H12V17H-12Z" fill="#c28e69" stroke="#263a3c" stroke-width="3"/><path d="M-10 -14H10V0H-10Z" fill="#dfb18a" stroke="#263a3c" stroke-width="3"/><path d="M-12 -17H12V-9H-12Z" fill="#493b31"/><rect x="-7" y="-7" width="4" height="4" fill="#263a3c"/><rect x="4" y="-7" width="4" height="4" fill="#263a3c"/><path d="M-15 17H-7V25H-15ZM7 17H15V25H7Z" fill="#344b56"/>
+</g>
+<!-- labels -->
+<g class="tiny-label"><text x="180" y="372">MARKETING</text><text x="360" y="290">SOCIAL MEDIA</text><text x="526" y="393">CREATIVE STUDIO</text><text x="333" y="430">MEETING ROOM</text></g>
+<!-- wall mounted clock -->
+<circle cx="690" cy="128" r="18" fill="#e5d7ac" stroke="#243e42" stroke-width="5"/><path d="M690 128V115M690 128L700 134" stroke="#243e42" stroke-width="3"/>
+</svg>
+</div>
+<div class="scene-caption"><span><b>TIP:</b> Selecteer een medewerker in het kantoor of in de teamlijst.</span><span>HQ / 01</span></div>
+<div class="feed"><div class="panelhead"><h2>ACTIVITY LOG</h2><span class="micro">LATEST OFFICE UPDATES</span></div><div id="feed"><div class="feeditem"><b>THE OFFICE</b> — De deuren zijn geopend.<time>Vandaag</time></div><div class="feeditem"><b>Sophie</b> — Aangesteld als Social Media Operations Manager.<time>Vandaag</time></div></div></div>
 </section>
-<aside class="panel"><div class="panel-head"><h2>YOUR TEAM</h2><span class="hint">7 EMPLOYEES</span></div><div class="agents" id="agents"></div><div style="margin-top:14px"><button class="action" onclick="notify('The employee workspace is coming soon.')">＋ &nbsp; VIEW ALL EMPLOYEES</button></div></aside></div>
+<aside class="panel"><div class="panelhead"><h2>THE TEAM</h2><span class="micro">07 EMPLOYEES</span></div><div class="team" id="team"></div><div class="detail" id="detail"><strong>SELECT AN EMPLOYEE</strong><p>Klik op een medewerker om diens functie en verantwoordelijkheden te bekijken.</p></div></aside>
+</div>
 <div class="footer">THE OFFICE · AN INTERNAL PROJECT BY BRUYENNE PRODUCTIONS</div>
 </main></div>
 <script>
-const team=[
-{name:"Maya",role:"Marketing Manager",icon:"👩🏻‍💼",status:"Ready",task:"Marketing strategy & campaign direction"},
-{name:"Sophie",role:"Social Media Operations",icon:"👩🏼‍💻",status:"Ready",task:"Posts, captions, scheduling & publishing"},
-{name:"Charlie",role:"Content Creator",icon:"🧑🏽‍💻",status:"Ready",task:"Content ideas, copywriting & concepts"},
-{name:"Daisy",role:"Design Director",icon:"🧑🏽‍🎨",status:"Ready",task:"Visuals, layouts & campaign design"},
-{name:"Alex",role:"Analytics Analyst",icon:"🧑🏻‍💻",status:"Ready",task:"Performance, insights & reporting"},
-{name:"Parker",role:"Project Planner",icon:"🧑🏼‍💼",status:"Ready",task:"Tasks, deadlines & coordination"},
-{name:"Cameron",role:"Community Manager",icon:"🧑🏾‍💻",status:"Ready",task:"Comments, engagement & community"}
+const people=[
+{name:"Maya",role:"Marketing Manager",initials:"MY",task:"Bewaakt de marketingstrategie, campagnes en positionering van Bruyenne Productions."},
+{name:"Sophie",role:"Social Media Operations",initials:"SP",task:"Maakt posts, schrijft captions, bouwt de contentkalender en bereidt publicaties voor. Publiceert pas na goedkeuring."},
+{name:"Charlie",role:"Content Creator",initials:"CH",task:"Bedenkt formats, schrijft teksten en werkt contentideeën uit."},
+{name:"Daisy",role:"Design Director",initials:"DY",task:"Ontwikkelt visuele concepten, social visuals en campagnedesigns."},
+{name:"Alex",role:"Analytics Analyst",initials:"AX",task:"Volgt bereik en interactie op en maakt begrijpelijke rapportages."},
+{name:"Parker",role:"Project Planner",initials:"PK",task:"Verdeelt opdrachten, bewaakt deadlines en houdt de planning overzichtelijk."},
+{name:"Cameron",role:"Community Manager",initials:"CM",task:"Volgt reacties en berichten op en signaleert vragen of kansen voor interactie."}
 ];
-const agents=document.getElementById('agents');
-team.forEach(p=>{const b=document.createElement('button');b.className='agent';b.innerHTML='<span class="avatar">'+p.icon+'</span><span class="agent-info"><b>'+p.name+'</b><small>'+p.role+'</small></span><span class="status">● '+p.status+'</span>';b.addEventListener('click',()=>{addFeed(p.name+' profile opened.','Role: '+p.role+' — '+p.task);notify(p.name+' · '+p.role+'\n\n'+p.task)});agents.appendChild(b)});
-function addFeed(name,detail){const el=document.createElement('div');el.className='feed-item';const b=document.createElement('b');b.textContent=name;el.append(b,document.createTextNode(' '+detail));const t=document.createElement('time');t.textContent='Just now';el.append(t);document.getElementById('feed').prepend(el)}
-function notify(message){alert(message)}
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+const team=document.getElementById("team"),detail=document.getElementById("detail");
+function selectPerson(p,el){document.querySelectorAll(".employee").forEach(x=>x.classList.remove("selected"));if(el)el.classList.add("selected");detail.innerHTML="<strong>"+p.name+" — "+p.role+"</strong><p>"+p.task+"</p>";const f=document.getElementById("feed");const item=document.createElement("div");item.className="feeditem";const b=document.createElement("b");b.textContent=p.name;item.append(b,document.createTextNode(" — profiel geopend."));const t=document.createElement("time");t.textContent="Zojuist";item.append(t);f.prepend(item)}
+people.forEach(p=>{const b=document.createElement("button");b.className="employee";b.innerHTML='<span class="portrait">'+p.initials+'</span><span><span class="personname">'+p.name+'</span><span class="role">'+p.role+'</span></span><span class="state">● READY</span>';b.addEventListener("click",()=>selectPerson(p,b));team.appendChild(b)});
+document.querySelectorAll("[data-agent]").forEach(g=>{const activate=()=>{const p=people.find(x=>x.name===g.dataset.agent);selectPerson(p,null)};g.addEventListener("click",activate);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();activate()}})});
+function toast(message){const t=document.createElement("div");t.textContent=message;t.style.cssText="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#f1e7c9;color:#172a32;border:3px solid #172a32;padding:12px 16px;z-index:10;box-shadow:4px 4px 0 #101e25;font:bold 12px Courier New";document.body.appendChild(t);setTimeout(()=>t.remove(),2400)}
+if("serviceWorker"in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
 </script>
 </body></html>
