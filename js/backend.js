@@ -1,9 +1,8 @@
 /* Central endpoint for every public website form.
- * Leave empty until the Apps Script Web App has been deployed and tested.
- * Add the exact /exec URL here once deployment is complete.
+ * Apps Script Web App deployment endpoint.
  */
 window.BPBackend = {
-  endpoint: "",
+  endpoint: "https://script.google.com/macros/s/AKfycbz-ZNhT9iMXNV7t6LO-Xfe3vasG9eG0Q6fuxjTgJ4cHeQB-v4wdhw9mAezvLTQZZLUagw/exec",
   async submitForm(form, type) {
     if (!this.endpoint) {
       return {
