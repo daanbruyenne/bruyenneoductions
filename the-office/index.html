@@ -119,9 +119,29 @@ box(world,-6.1,.52,3.75,1.35,.12,.72,woodLight);for(const x of [-6.65,-5.55])box
 box(world,-8.6,1.15,1.9,1.4,2.2,.65,wood);box(world,-8.6,2.3,1.9,1.45,.12,.7,woodLight);for(let i=0;i<3;i++)box(world,-8.6,1.0+i*.52,1.55,.95,.035,.04,white,false);
 // storage and low cabinets in work area
 for(let i=0;i<3;i++){box(world,-9.25,.8,-5.4+i*1.55,.55,1.6,.8,mat(0x7d8580));for(let d=0;d<3;d++)box(world,-8.95,.5+d*.48,-5.4+i*1.55,.03,.035,.35,metal,false)}
-// clear room labels, mounted on the floor
-function label(text,x,z,color=0x5c635c){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.clearRect(0,0,512,128);ctx.font='700 36px Arial';ctx.fillStyle='#'+color.toString(16).padStart(6,'0');ctx.textAlign='center';ctx.fillText(text,256,78);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sp.scale.set(2.6,.65,1);sp.position.set(x,.04,z);world.add(sp)}
-label('MARKETING',-5.9,-6.35);label('MEETING ROOM',5.35,-6.35);label('CREATIVE STUDIO',5.25,6.55);label('BREAK ROOM',-6.2,7.05);label('RECEPTION',-.1,7.35);
+// Coloured floor zones: softly tinted by default, stronger on hover
+const zoneMeshes=[];
+function addZone(name,x,z,w,d,color){
+ const geo=new THREE.PlaneGeometry(w,d);geo.rotateX(-Math.PI/2);
+ const material=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.13,depthWrite:false});
+ const mesh=new THREE.Mesh(geo,material);mesh.position.set(x,.045,z);mesh.userData.zoneName=name;mesh.renderOrder=2;world.add(mesh);zoneMeshes.push(mesh);
+}
+addZone('MARKETING',-5.55,-3.65,8.55,7.25,0x6d9fc4);
+addZone('MEETING ROOM',5.35,-3.8,8.35,7.05,0xb18bc8);
+addZone('CREATIVE STUDIO',5.35,3.8,8.35,7.05,0xd18c9a);
+addZone('BREAK ROOM',-5.7,4.55,8.45,5.75,0x7eaa8b);
+addZone('RECEPTION',-.05,6.85,3.6,1.35,0xd6ae68);
+// Room signs float above the furniture, with a solid high-contrast backing
+function label(text,x,z,color=0x34413e){
+ const c=document.createElement('canvas');c.width=640;c.height=160;const ctx=c.getContext('2d');
+ ctx.fillStyle='rgba(34,45,43,.92)';ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=7;
+ ctx.beginPath();ctx.roundRect(8,8,624,144,24);ctx.fill();ctx.stroke();
+ ctx.font='bold 43px Arial';ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,320,82);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false}));
+ sp.scale.set(3.35,.84,1);sp.position.set(x,3.55,z);world.add(sp);
+}
+label('MARKETING',-5.55,-5.7);label('MEETING ROOM',5.35,-5.7);label('CREATIVE STUDIO',5.35,5.9);label('BREAK ROOM',-5.9,6.6);label('RECEPTION',-.05,7.05);
 // plants with faceted leaves
 function plant(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);world.add(g);cylinder(g,0,.35,0,.32,.25,.65,pot,8);for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const leafMesh=new THREE.Mesh(new THREE.ConeGeometry(.16,.85,5),leaf);leafMesh.position.set(Math.cos(a)*.22,.95+Math.sin(i*2)*.12,Math.sin(a)*.22);leafMesh.rotation.z=-Math.cos(a)*.5;leafMesh.rotation.x=Math.sin(a)*.5;leafMesh.castShadow=true;g.add(leafMesh)}}
 plant(-9.1,6.8,.9);plant(9.0,6.8);plant(9.0,-6.7);plant(-9.0,-6.7);
@@ -134,7 +154,7 @@ function makeAgent(p,index){const g=new THREE.Group();g.position.set(p.desk[0],0
  // face pixels
  box(g,-.085,1.39,.177,.045,.045,.025,mat(0x29302f),false);box(g,.085,1.39,.177,.045,.045,.025,mat(0x29302f),false);
  // larger nameplate in the employee's shirt colour
- const c=document.createElement('canvas');c.width=384;c.height=104;const ctx=c.getContext('2d');const shirtHex='#'+p.shirt.toString(16).padStart(6,'0');ctx.fillStyle=shirtHex;ctx.strokeStyle='#ffffff';ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(5,5,374,94,22);ctx.fill();ctx.stroke();ctx.fillStyle='#ffffff';ctx.font='bold 43px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.name,192,54);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false}));spr.scale.set(1.58,.43,1);spr.position.set(0,2.2,0);g.add(spr);
+ const c=document.createElement('canvas');c.width=384;c.height=104;const ctx=c.getContext('2d');const shirtHex='#'+p.shirt.toString(16).padStart(6,'0');ctx.fillStyle=shirtHex;ctx.strokeStyle='#ffffff';ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(5,5,374,94,22);ctx.fill();ctx.stroke();ctx.fillStyle='#ffffff';ctx.font='bold 43px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.name,192,54);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false}));spr.scale.set(2.05,.58,1);spr.position.set(0,2.35,0);g.add(spr);
  g.userData.baseY=0;g.userData.phase=index*.9;agents.push(g);return g;
 }
 people.forEach(makeAgent);
@@ -148,7 +168,19 @@ function select(p){selected=p;document.querySelectorAll('.member').forEach(el=>e
 people.forEach(p=>{const b=document.createElement('button');b.className='member';b.dataset.name=p.name;b.innerHTML='<span class="avatar" style="background:#'+p.shirt.toString(16)+'">'+p.initials+'</span><span class="membertext"><b>'+p.name+'</b><small>'+p.role+'</small></span><span class="status">● Werkt</span>';b.addEventListener('click',()=>select(p));team.appendChild(b)});
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);const aspect=w/h;const view=15.8/zoom;camera.left=-view*aspect/2;camera.right=view*aspect/2;camera.top=view/2;camera.bottom=-view/2;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);resize();
-canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(agents,true);const hit=hits.find(h=>h.object.parent?.userData.person||h.object.parent?.parent?.userData.person);canvas.style.cursor=hit?'pointer':'default';if(hit){const root=hit.object.parent.userData.person?hit.object.parent:hit.object.parent.parent;tooltip.style.display='block';tooltip.textContent=root.userData.person.name;tooltip.style.left=(e.clientX-r.left+12)+'px';tooltip.style.top=(e.clientY-r.top+12)+'px'}else tooltip.style.display='none'});
+const zoneRaycaster=new THREE.Raycaster();
+canvas.addEventListener('pointermove',e=>{
+ const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;
+ raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(agents,true);
+ const hit=hits.find(h=>h.object.parent?.userData.person||h.object.parent?.parent?.userData.person);
+ zoneRaycaster.setFromCamera(pointer,camera);const zoneHit=zoneRaycaster.intersectObjects(zoneMeshes,false)[0];
+ zoneMeshes.forEach(z=>{z.material.opacity=z===zoneHit?.object?.userData?.zoneName? .28:.13});
+ if(zoneHit){zoneHit.object.material.opacity=.3;canvas.style.cursor='pointer'}else canvas.style.cursor=hit?'pointer':'default';
+ if(hit){const root=hit.object.parent.userData.person?hit.object.parent:hit.object.parent.parent;tooltip.style.display='block';tooltip.textContent=root.userData.person.name;tooltip.style.left=(e.clientX-r.left+12)+'px';tooltip.style.top=(e.clientY-r.top+12)+'px'}
+ else if(zoneHit){tooltip.style.display='block';tooltip.textContent=zoneHit.object.userData.zoneName;tooltip.style.left=(e.clientX-r.left+12)+'px';tooltip.style.top=(e.clientY-r.top+12)+'px'}
+ else tooltip.style.display='none';
+});
+canvas.addEventListener('pointerleave',()=>{zoneMeshes.forEach(z=>z.material.opacity=.13);tooltip.style.display='none'});
 canvas.addEventListener('click',()=>{raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(agents,true);for(const h of hits){let o=h.object;while(o&&!o.userData.person)o=o.parent;if(o?.userData.person){select(o.userData.person);break}}});
 document.getElementById('zoomIn').onclick=()=>{zoom=Math.min(1.5,zoom*1.12);resize()};document.getElementById('zoomOut').onclick=()=>{zoom=Math.max(.7,zoom/1.12);resize()};document.getElementById('resetView').onclick=()=>{zoom=1;resize()};
 function notify(s){const t=document.getElementById('toast');t.textContent=s;t.style.opacity=1;clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>t.style.opacity=0,1700)}
