@@ -141,9 +141,32 @@ function adminSaveBPNewsletterDraft(key, updates, newsletter) {
   if (!updates || !newsletter) throw new Error('Updates of nieuwsbrieftekst ontbreken.');
   const sheet = getDatabase_().getSheetByName(BP_NEWSLETTER_AUTOMATION.DRAFT_SHEET);
   if (!sheet) throw new Error('Voer eerst setupNewsletterAutomation() uit.');
-  sheet.appendRow([new Date(), updates, newsletter, 'Ter goedkeuring', '', false]);
+  const nextRow = getNextNewsletterDraftRow_(sheet);
+  sheet.getRange(nextRow, 1, 1, 6)
+    .setValues([[new Date(), updates, newsletter, 'Ter goedkeuring', '', false]]);
   logEvent_('NEWSLETTER_DRAFT', 'OK', 'Kwartaalconcept opgeslagen.');
   return { status: 'success', message: 'Nieuwsbriefconcept opgeslagen ter goedkeuring.' };
+}
+
+/**
+ * Zoekt de eerste lege rij op basis van echte inhoud in kolommen A:E.
+ * Checkbox-validatie in kolom F telt zo niet mee als gebruikte rij.
+ */
+function getNextNewsletterDraftRow_(sheet) {
+  const maxRows = sheet.getMaxRows();
+  if (maxRows < 2) sheet.insertRowsAfter(1, 1);
+  const rowCount = sheet.getMaxRows() - 1;
+  const values = sheet.getRange(2, 1, rowCount, 5).getDisplayValues();
+
+  for (let i = 0; i < values.length; i++) {
+    const hasContent = values[i].some(function(value) {
+      return String(value || '').trim() !== '';
+    });
+    if (!hasContent) return i + 2;
+  }
+
+  sheet.insertRowAfter(sheet.getMaxRows());
+  return sheet.getMaxRows();
 }
 
 function adminGetBPNewsletterDrafts(key) {
