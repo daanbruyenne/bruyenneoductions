@@ -155,7 +155,7 @@ function makeAgent(p,index){const g=new THREE.Group();g.position.set(p.desk[0],0
  box(g,-.085,1.39,.177,.045,.045,.025,mat(0x29302f),false);box(g,.085,1.39,.177,.045,.045,.025,mat(0x29302f),false);
  // larger nameplate in the employee's shirt colour
  const c=document.createElement('canvas');c.width=384;c.height=104;const ctx=c.getContext('2d');const shirtHex='#'+p.shirt.toString(16).padStart(6,'0');ctx.fillStyle=shirtHex;ctx.strokeStyle='#ffffff';ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(5,5,374,94,22);ctx.fill();ctx.stroke();ctx.fillStyle='#ffffff';ctx.font='bold 43px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.name,192,54);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false}));spr.scale.set(2.05,.58,1);spr.position.set(0,2.35,0);g.add(spr);
- g.userData.baseY=0;g.userData.phase=index*.9;agents.push(g);return g;
+ g.userData.baseY=0;g.userData.baseRotationY=g.rotation.y;g.userData.phase=index*.9;agents.push(g);return g;
 }
 people.forEach(makeAgent);
 // subtle office props on desks: mugs, papers, desk lamps
@@ -185,7 +185,7 @@ canvas.addEventListener('click',()=>{raycaster.setFromCamera(pointer,camera);con
 document.getElementById('zoomIn').onclick=()=>{zoom=Math.min(1.5,zoom*1.12);resize()};document.getElementById('zoomOut').onclick=()=>{zoom=Math.max(.7,zoom/1.12);resize()};document.getElementById('resetView').onclick=()=>{zoom=1;resize()};
 function notify(s){const t=document.getElementById('toast');t.textContent=s;t.style.opacity=1;clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>t.style.opacity=0,1700)}
 function tickClock(){const d=new Date();document.getElementById('clock').textContent=d.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})}tickClock();setInterval(tickClock,15000);
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();agents.forEach(a=>{a.position.y=Math.sin(t*1.7+a.userData.phase)*.018;a.rotation.y=Math.sin(t*.6+a.userData.phase)*.035});renderer.render(scene,camera)}animate();
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();agents.forEach(a=>{a.position.y=Math.sin(t*1.7+a.userData.phase)*.018;a.rotation.y=a.userData.baseRotationY+Math.sin(t*.6+a.userData.phase)*.035});renderer.render(scene,camera)}animate();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 </body></html>
