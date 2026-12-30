@@ -182,9 +182,20 @@ function handleNewsletterDraftEdit_(event) {
     SpreadsheetApp.flush();
     try {
       recipients.forEach(function(email) {
+        const baseUrl = ScriptApp.getService().getUrl();
+        const token = makeUnsubscribeToken_(email);
+        const unsubscribeUrl = baseUrl + '?action=unsubscribe&email=' +
+          encodeURIComponent(email) + '&token=' + encodeURIComponent(token);
+        const safeNewsletter = escapeHtml_(newsletter).replace(/\\n/g, '<br>');
         MailApp.sendEmail({
-          to: email, subject: 'De kwartaalupdate van Bruyenne Productions',
-          body: newsletter, name: 'Bruyenne Productions'
+          to: email,
+          subject: 'De kwartaalupdate van Bruyenne Productions',
+          body: newsletter + '\\n\\nWil je geen nieuwsbriefupdates meer ontvangen? Schrijf je uit via: ' + unsubscribeUrl,
+          htmlBody: '<div style="font:15px Arial,sans-serif;line-height:1.6">' +
+            '<div>' + safeNewsletter + '</div>' +
+            '<hr><p style="font-size:12px;color:#666">Wil je geen nieuwsbriefupdates meer ontvangen? ' +
+            '<a href="' + unsubscribeUrl + '">Uitschrijven</a>.</p></div>',
+          name: 'Bruyenne Productions'
         });
       });
       sheet.getRange(row, statusCol).setValue('Verzonden');
