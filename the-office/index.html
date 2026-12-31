@@ -419,6 +419,35 @@ function renderOfficeContent(rows){
   grid.appendChild(card);
  });
 }
+function showOfficeContentComposer(mode){
+ const host=document.getElementById('officeContentComposer');
+ if(!host)return;
+ const campaign=mode==='campaign';
+ host.innerHTML='<article class="view-card" style="grid-column:1/-1;margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><div class="meta">'+(campaign?'CAMPAGNEWORKFLOW':'CONTENTWORKFLOW')+'</div><h3>'+(campaign?'Nieuwe campagne genereren':'Nieuw contentconcept genereren')+'</h3></div><button type="button" class="view-action" id="closeOfficeComposer" style="margin:0">Sluiten</button></div><form id="officeContentForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px"><label style="font-size:10px;color:#737b76">Merk / afdeling<select name="brand" required class="office-field"><option>Bruyenne Productions</option><option>BL-Studios</option><option>Stage Creations</option><option>Loopmans & Co</option></select></label><label style="font-size:10px;color:#737b76">Onderwerp<input name="subject" required maxlength="180" placeholder="Waarover moet de content gaan?" class="office-field"></label><label style="font-size:10px;color:#737b76">Platform<input name="platform" placeholder="Instagram, TikTok, LinkedIn…" class="office-field"></label>'+(campaign?'':'<label style="font-size:10px;color:#737b76">Contentcategorie<input name="category" placeholder="Promotioneel, educatief, persoonlijk…" class="office-field"></label><label style="font-size:10px;color:#737b76">Format<input name="format" placeholder="Reel, carousel, story, grafische post…" class="office-field"></label>')+'<label style="font-size:10px;color:#737b76">Doel<input name="goal" placeholder="Naamsbekendheid, leads, interactie…" class="office-field"></label><label style="font-size:10px;color:#737b76">Doelgroep<input name="audience" placeholder="Voor wie maken we dit?" class="office-field"></label><label style="font-size:10px;color:#737b76;grid-column:1/-1">Extra context<textarea name="extraContext" rows="3" placeholder="Belangrijke info, tone of voice, wat zeker wel/niet mag…" class="office-field"></textarea></label><div style="grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button class="view-action" type="submit" id="submitOfficeContent">'+(campaign?'Genereer campagne':'Genereer content')+'</button><span id="officeComposerState" style="font-size:10px;color:#858b88">Wordt als concept opgeslagen; er wordt niets automatisch gepubliceerd.</span></div></form></article>';
+ const style=document.createElement('style');style.textContent='.office-field{display:block;width:100%;margin-top:5px;border:1px solid #e3e2da;border-radius:7px;background:#fff;padding:9px;font:inherit;font-size:11px;color:#252a2b;min-width:0}';host.appendChild(style);
+ document.getElementById('closeOfficeComposer').addEventListener('click',()=>host.replaceChildren());
+ document.getElementById('officeContentForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const form=event.currentTarget,button=document.getElementById('submitOfficeContent'),state=document.getElementById('officeComposerState');
+  const values=Object.fromEntries(new FormData(form).entries());
+  const payload={brand:values.brand,subject:values.subject.trim(),platform:values.platform.trim(),goal:values.goal.trim(),audience:values.audience.trim(),extraContext:values.extraContext.trim()};
+  if(!payload.subject){state.textContent='Vul eerst een onderwerp in.';return;}
+  if(!campaign){payload.category=values.category.trim();payload.format=values.format.trim();}
+  button.disabled=true;button.textContent='AI is aan het werk…';state.textContent=campaign?'De campagne met vijf onderdelen wordt opgebouwd…':'Het contentconcept wordt gegenereerd…';
+  try{
+   const result=await officeApi(campaign?'generate-campaign':'generate-content',payload);
+   const item=result.result||{};
+   const identifier=item.campaign_id||item.content_id||item.id||'';
+   state.textContent=(campaign?'Campagne':'Contentconcept')+' succesvol gegenereerd en opgeslagen'+(identifier?' · '+identifier:'')+'.';
+   button.textContent='Opgeslagen';
+   await loadOfficeContent(true);
+   logActivity((campaign?'Een campagne':'Een contentconcept')+' werd gegenereerd voor '+payload.brand+'.');
+  }catch(error){
+   state.textContent='Genereren mislukt: '+(error.message||'Onbekende fout');
+   button.disabled=false;button.textContent=campaign?'Opnieuw proberen':'Opnieuw proberen';
+  }
+ });
+}
 async function loadOfficeContent(force=false){
  const version=++officeContentLoadVersion;
  const state=document.getElementById('officeContentState');
@@ -506,8 +535,10 @@ function openView(view){
   loadOfficeCollection('Office_Taken','officeTasksState','officeTasksGrid','tasks');
  }else if(view==='content'){
   viewPanel.innerHTML=head('Contentplanning','Live overzicht van de concepten en campagnes die in Office_Content zijn opgeslagen.')+
-   '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;flex-wrap:wrap"><span id="officeContentState" style="font-size:10px;color:#858b88">Contentdatabase wordt geladen…</span><button class="view-action" id="refreshOfficeContent" style="margin:0">↻ Vernieuwen</button></div><div class="view-grid" id="officeContentGrid"></div>';
+   '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;flex-wrap:wrap"><span id="officeContentState" style="font-size:10px;color:#858b88">Contentdatabase wordt geladen…</span><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="view-action" id="newOfficeContent" style="margin:0">+ Contentconcept</button><button class="view-action" id="newOfficeCampaign" style="margin:0">+ Campagne</button><button class="view-action" id="refreshOfficeContent" style="margin:0">↻ Vernieuwen</button></div></div><div id="officeContentComposer"></div><div class="view-grid" id="officeContentGrid"></div>';
   document.getElementById('refreshOfficeContent').addEventListener('click',()=>loadOfficeContent(true));
+  document.getElementById('newOfficeContent').addEventListener('click',()=>showOfficeContentComposer('content'));
+  document.getElementById('newOfficeCampaign').addEventListener('click',()=>showOfficeContentComposer('campaign'));
   loadOfficeContent();
  }else if(view==='journal'){
   viewPanel.innerHTML=head('Activiteitenjournaal','Activiteiten die door THE OFFICE en de medewerkers worden geregistreerd.')+
