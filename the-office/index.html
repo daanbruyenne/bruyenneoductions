@@ -348,6 +348,93 @@ const contentItems=[
  {title:'Projectupdate',type:'Campagnebericht',owner:'Maya',channel:'Meerdere kanalen',date:'Nog te plannen',description:'Een overzicht van nieuws en updates uit de verschillende projecten.'}
 ];
 const journalEntries=[];
+let officeDashboardCache = null;
+let officeDashboardLoadedAt = 0;
+let officeContentLoadVersion = 0;
+
+function normalizeOfficeRows(source){
+ if(Array.isArray(source)){
+  if(!source.length)return [];
+  if(Array.isArray(source[0])){
+   const headers=source[0].map((h,i)=>String(h||'Kolom '+(i+1)));
+   return source.slice(1).filter(row=>Array.isArray(row)&&row.some(v=>v!==''&&v!==null&&v!==undefined))
+    .map(row=>Object.fromEntries(headers.map((h,i)=>[h,row[i]??''])));
+  }
+  return source.filter(row=>row&&typeof row==='object');
+ }
+ if(source&&typeof source==='object'){
+  const rows=source.rows||source.values||source.data||source.items;
+  if(Array.isArray(rows))return normalizeOfficeRows(rows);
+ }
+ return [];
+}
+function officeField(row,names){
+ if(!row||typeof row!=='object')return '';
+ const entries=Object.entries(row);
+ const normalize=value=>String(value).toLowerCase().replace(/[^a-z0-9]/g,'');
+ for(const name of names){
+  const wanted=normalize(name);
+  const match=entries.find(([key])=>normalize(key)===wanted);
+  if(match&&match[1]!==null&&match[1]!==undefined&&match[1]!=='')return String(match[1]);
+ }
+ return '';
+}
+async function getOfficeDashboard(force=false){
+ if(!force&&officeDashboardCache&&Date.now()-officeDashboardLoadedAt<20000)return officeDashboardCache;
+ const response=await officeApi('dashboard');
+ officeDashboardCache=response.result||{};
+ officeDashboardLoadedAt=Date.now();
+ return officeDashboardCache;
+}
+function renderOfficeContent(rows){
+ const grid=document.getElementById('officeContentGrid');
+ const state=document.getElementById('officeContentState');
+ if(!grid||!state)return;
+ grid.replaceChildren();
+ if(!rows.length){
+  state.textContent='Er staan nog geen contentitems in Office_Content. Nieuwe concepten verschijnen hier zodra ze via de workflow worden opgeslagen.';
+  return;
+ }
+ state.textContent=rows.length+' items uit de centrale Office-database.';
+ rows.slice().reverse().forEach((row,index)=>{
+  const title=officeField(row,['titel','contenttitel','title','onderwerp','naam'])||officeField(row,['content_id','id'])||'Contentitem '+(rows.length-index);
+  const type=officeField(row,['content_type','type','format','contentvorm']);
+  const brand=officeField(row,['brand','merk','department','afdeling']);
+  const status=officeField(row,['status','workflow_status'])||'Onbekend';
+  const owner=officeField(row,['owner','verantwoordelijke','assigned_to','medewerker','created_by']);
+  const channel=officeField(row,['channel','kanaal','platform','social_channel']);
+  const description=officeField(row,['description','beschrijving','caption','content_brief','marketing_angle','hook','idee']);
+  const date=officeField(row,['publication_date','planned_date','datum','aangemaakt_op','created_at','created']);
+  const card=document.createElement('article');card.className='view-card';
+  const meta=document.createElement('div');meta.className='meta';
+  meta.textContent=[brand,type,channel].filter(Boolean).join(' · ')||'CONTENTITEM';
+  const heading=document.createElement('h3');heading.textContent=title;
+  card.append(meta,heading);
+  if(description){const p=document.createElement('p');p.textContent=description.length>420?description.slice(0,417)+'…':description;card.appendChild(p);}
+  const details=[['Status',status],['Verantwoordelijke',owner],['Planning / datum',date],['ID',officeField(row,['content_id','id'])]];
+  details.filter(([,value])=>value).forEach(([label,value])=>{
+   const p=document.createElement('p');const strong=document.createElement('strong');strong.textContent=label+': ';
+   p.append(strong,document.createTextNode(value));card.appendChild(p);
+  });
+  grid.appendChild(card);
+ });
+}
+async function loadOfficeContent(force=false){
+ const version=++officeContentLoadVersion;
+ const state=document.getElementById('officeContentState');
+ const grid=document.getElementById('officeContentGrid');
+ if(state)state.textContent='Content uit de beveiligde database ophalen…';
+ if(grid)grid.replaceChildren();
+ try{
+  const dashboard=await getOfficeDashboard(force);
+  if(version!==officeContentLoadVersion)return;
+  const source=dashboard.Office_Content??dashboard.office_content??dashboard.content??[];
+  renderOfficeContent(normalizeOfficeRows(source));
+ }catch(error){
+  if(version!==officeContentLoadVersion)return;
+  if(state)state.textContent='De contentdatabase kon niet worden geladen: '+(error.message||'Onbekende fout')+'. Controleer je verbinding en probeer opnieuw.';
+ }
+}
 function logActivity(message){journalEntries.unshift({time:new Date().toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'}),message});if(journalEntries.length>35)journalEntries.pop();}
 function agentStatus(p){
  const a=agents.find(x=>x.userData.person===p);if(!a)return 'Onbekend';
@@ -376,9 +463,10 @@ function openView(view){
   const taskRows=people.map((p,i)=>{const st=agentStatus(p);const task=activeCollaboration&&activeCollaboration.members.includes(p.name)&&agents[i]?.userData.phaseName==='collaboration'?activeCollaboration.title:p.plan[0];const progress=st==='Pauze'?'Gepauzeerd':st==='Naar huis'?'Afgerond':st==='Samenwerking'?'In uitvoering':st==='Teammeeting'?'Bespreking':'In uitvoering';return '<article class="view-card"><div class="meta">TOEGEWEZEN AAN '+p.name.toUpperCase()+' · '+p.role.toUpperCase()+'</div><h3>'+task+'</h3><p>'+p.task+'</p><p><strong>Status:</strong> '+progress+'</p><p><strong>Medewerker:</strong> '+st+'</p></article>'}).join('');
   viewPanel.innerHTML=head('Takenbord','Werkverdeling, verantwoordelijken en actuele voortgang.')+'<div class="view-grid">'+taskRows+'</div>';
  }else if(view==='content'){
-  const contentStage=['Concept','In uitwerking','Interne controle','Klaar voor goedkeuring'];
-  const stageIndex=Math.min(3,Math.floor(((performance.now()-simulationStart)/1000%120)/30));
-  viewPanel.innerHTML=head('Contentplanning','Overzicht van contentideeën en hun volgende stap.')+'<div class="view-grid">'+contentItems.map((item,i)=>'<article class="view-card"><div class="meta">'+item.type.toUpperCase()+' · '+item.channel.toUpperCase()+'</div><h3>'+item.title+'</h3><p>'+item.description+'</p><p><strong>Verantwoordelijke:</strong> '+item.owner+'</p><p><strong>Planning:</strong> '+item.date+'</p><p><strong>Status:</strong> '+contentStage[Math.min(3,Math.max(0,stageIndex-(i===0?0:i===1?1:i===2?2:3)))]+'</p></article>').join('')+'</div><p style="font-size:10px;color:#929893;margin-top:14px">Dit is voorlopig de interne demo-planning. Publiceren en koppelen aan sociale media volgt in een volgende fase.</p>';
+  viewPanel.innerHTML=head('Contentplanning','Live overzicht van de concepten en campagnes die in Office_Content zijn opgeslagen.')+
+   '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;flex-wrap:wrap"><span id="officeContentState" style="font-size:10px;color:#858b88">Contentdatabase wordt geladen…</span><button class="view-action" id="refreshOfficeContent" style="margin:0">↻ Vernieuwen</button></div><div class="view-grid" id="officeContentGrid"></div>';
+  document.getElementById('refreshOfficeContent').addEventListener('click',()=>loadOfficeContent(true));
+  loadOfficeContent();
  }else if(view==='journal'){
   const entries=journalEntries.length?journalEntries:[{time:'--:--',message:'Het activiteitenjournaal staat klaar. Nieuwe gebeurtenissen verschijnen hier tijdens de simulatie.'}];
   viewPanel.innerHTML=head('Activiteitenjournaal','Live registratie van bewegingen, werkmomenten en teamactiviteiten.')+'<div class="view-grid">'+entries.map((x,i)=>'<article class="view-card"><div class="meta">'+x.time+' · ACTIVITEIT '+String(i+1).padStart(2,'0')+'</div><p>'+x.message+'</p></article>').join('')+'</div>';
