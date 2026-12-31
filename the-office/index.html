@@ -64,7 +64,7 @@ button{font:inherit;color:inherit;cursor:pointer}.app{height:100vh;display:grid;
 <aside class="sidebar">
  <div class="logo">BP</div>
  <nav class="nav" aria-label="Hoofdnavigatie">
-  <button class="active" data-view="office" title="Bureau" aria-label="Bureau">▦</button><button data-view="tasks" title="Taken" aria-label="Taken">☷</button><button data-view="content" title="Content" aria-label="Content">▤</button><button data-view="journal" title="Journal" aria-label="Journal">◷</button>
+  <button class="active" data-view="office" title="Bureau" aria-label="Bureau">▦</button><button data-view="tasks" title="Taken" aria-label="Taken">☷</button><button data-view="content" title="Content" aria-label="Content">▤</button><button data-view="approvals" title="Goedkeuring" aria-label="Goedkeuring">✓</button><button data-view="journal" title="Journal" aria-label="Journal">◷</button>
  </nav>
  <button class="navbottom" id="settingsButton" title="Instellingen" aria-label="Instellingen" style="border:0;background:transparent;cursor:pointer">⚙</button>
 </aside>
@@ -464,6 +464,82 @@ async function loadOfficeContent(force=false){
   if(state)state.textContent='De contentdatabase kon niet worden geladen: '+(error.message||'Onbekende fout')+'. Controleer je verbinding en probeer opnieuw.';
  }
 }
+
+async function loadOfficeApprovals(force=false){
+ const state=document.getElementById('officeApprovalsState');
+ const grid=document.getElementById('officeApprovalsGrid');
+ if(!state||!grid)return;
+ state.textContent='Wachtrij met goedkeuringen ophalen…';
+ grid.replaceChildren();
+ try{
+  const response=await officeApi('approval-queue');
+  const items=normalizeOfficeRows(response.result||[]);
+  state.textContent=items.length+' afgewerkte items wachten op jouw beslissing.';
+  if(!items.length){
+   state.textContent='Geen afgewerkte content wacht momenteel op goedkeuring.';
+   return;
+  }
+  items.forEach(item=>{
+   const id=officeField(item,['id']);
+   const title=officeField(item,['onderwerp','titel','title'])||id||'Contentitem';
+   const brand=officeField(item,['merk','brand']);
+   const platform=officeField(item,['platform']);
+   const format=officeField(item,['formaat','format']);
+   const caption=officeField(item,['caption']);
+   const asset=officeField(item,['design url','designurl']);
+   const date=officeField(item,['publicatiedatum','publication date']);
+   const card=document.createElement('article');card.className='view-card';
+   const meta=document.createElement('div');meta.className='meta';
+   meta.textContent=[brand,platform,format].filter(Boolean).join(' · ')||'TER GOEDKEURING';
+   const heading=document.createElement('h3');heading.textContent=title;
+   card.append(meta,heading);
+   if(asset){
+    const preview=document.createElement('div');
+    preview.style.cssText='margin:10px 0;padding:10px;border:1px solid #e8e7df;border-radius:8px;background:#faf9f5';
+    if(/\\.(png|jpe?g|gif|webp)(\\?.*)?$/i.test(asset)){
+     const img=document.createElement('img');img.src=asset;img.alt='Contentpreview: '+title;img.loading='lazy';img.style.cssText='display:block;width:100%;max-height:300px;object-fit:contain;border-radius:5px';preview.appendChild(img);
+    }else{
+     const link=document.createElement('a');link.href=asset;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open afgewerkt contentbestand ↗';link.style.cssText='color:#426d5a;font-size:11px;font-weight:650';preview.appendChild(link);
+    }
+    card.appendChild(preview);
+   }else{
+    const warning=document.createElement('p');warning.textContent='Er is nog geen bestand gekoppeld. Dit item kan niet ter goedkeuring worden aangeboden.';card.appendChild(warning);
+   }
+   if(caption){const p=document.createElement('p');p.textContent=caption;card.appendChild(p);}
+   if(date){const p=document.createElement('p');p.textContent='Geplande publicatie: '+date;card.appendChild(p);}
+   const idLine=document.createElement('p');idLine.textContent='ID: '+id;card.appendChild(idLine);
+   const actions=document.createElement('div');actions.style.cssText='display:flex;gap:7px;flex-wrap:wrap;margin-top:10px';
+   const approve=document.createElement('button');approve.className='view-action';approve.textContent='Goedkeuren';approve.disabled=!asset;
+   const changes=document.createElement('button');changes.className='view-action';changes.textContent='Aanpassing vragen';changes.disabled=!asset;
+   const reject=document.createElement('button');reject.className='view-action';reject.textContent='Afkeuren';reject.disabled=!asset;
+   const run=async(decision,feedback='')=>{
+    [approve,changes,reject].forEach(b=>b.disabled=true);
+    try{
+     const action=decision==='approve'?'approve-content':decision==='changes'?'request-content-changes':'reject-content';
+     await officeApi(action,{id,feedback});
+     notify(decision==='approve'?'Content goedgekeurd. Sophie kan de publicatie voorbereiden.':decision==='changes'?'Feedback naar het team verstuurd.':'Content afgekeurd.');
+     await loadOfficeApprovals(true);
+    }catch(error){
+     notify('Actie mislukt: '+(error.message||'Onbekende fout'));
+     [approve,changes,reject].forEach(b=>b.disabled=false);
+    }
+   };
+   approve.addEventListener('click',()=>run('approve'));
+   changes.addEventListener('click',()=>{
+    const feedback=window.prompt('Welke aanpassingen moeten Charlie en Daisy uitvoeren?');
+    if(feedback&&feedback.trim())run('changes',feedback.trim());
+   });
+   reject.addEventListener('click',()=>{
+    const feedback=window.prompt('Waarom keur je dit item af? (optioneel)');
+    if(feedback!==null)run('reject',feedback.trim());
+   });
+   actions.append(approve,changes,reject);card.appendChild(actions);grid.appendChild(card);
+  });
+ }catch(error){
+  state.textContent='Goedkeuringswachtrij kon niet worden geladen: '+(error.message||'Onbekende fout');
+ }
+}
+
 function showOfficeTaskComposer(){
  const host=document.getElementById('officeTaskComposer');if(!host)return;
  host.innerHTML='<article class="view-card" style="grid-column:1/-1;margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><div class="meta">NIEUWE OPDRACHT</div><h3>Taak aanmaken</h3></div><button type="button" class="view-action" id="closeOfficeTaskComposer" style="margin:0">Sluiten</button></div><form id="officeTaskForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px"><label style="font-size:10px;color:#737b76">Titel<input name="title" required maxlength="200" placeholder="Wat moet er gebeuren?" class="office-field"></label><label style="font-size:10px;color:#737b76">Merk / afdeling<select name="brand" required class="office-field"><option>Bruyenne Productions</option><option>BL-Studios</option><option>Stage Creations</option><option>Loopmans & Co</option></select></label><label style="font-size:10px;color:#737b76">Type<select name="type" class="office-field"><option>Algemeen</option><option>Content</option><option>Campagne</option><option>Design</option><option>Social media</option><option>Analyse</option><option>Project</option></select></label><label style="font-size:10px;color:#737b76">Prioriteit<select name="priority" class="office-field"><option>Normaal</option><option>Laag</option><option>Hoog</option><option>Dringend</option></select></label><label style="font-size:10px;color:#737b76">Verantwoordelijke<select name="assignee" class="office-field"><option>Maya</option><option>Sophie</option><option>Charlie</option><option>Daisy</option><option>Alex</option><option>Parker</option><option>Cameron</option></select></label><label style="font-size:10px;color:#737b76">Deadline<input name="deadline" type="date" class="office-field"></label><label style="font-size:10px;color:#737b76;grid-column:1/-1">Omschrijving<textarea name="description" rows="3" maxlength="4000" placeholder="Extra context, resultaat of aandachtspunten…" class="office-field"></textarea></label><div style="grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button class="view-action" type="submit" id="submitOfficeTask">Taak opslaan</button><span id="officeTaskComposerState" style="font-size:10px;color:#858b88">De taak wordt rechtstreeks opgeslagen in Office_Taken.</span></div></form></article>';
@@ -560,6 +636,11 @@ function openView(view){
   document.getElementById('newOfficeContent').addEventListener('click',()=>showOfficeContentComposer('content'));
   document.getElementById('newOfficeCampaign').addEventListener('click',()=>showOfficeContentComposer('campaign'));
   loadOfficeContent();
+ }else if(view==='approvals'){
+  viewPanel.innerHTML=head('Goedkeuringshub','Bekijk afgewerkte content en beslis wat Sophie mag klaarzetten voor publicatie.')+
+   '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;flex-wrap:wrap"><span id="officeApprovalsState" style="font-size:10px;color:#858b88">Goedkeuringswachtrij wordt geladen…</span><button class="view-action" id="refreshOfficeApprovals" style="margin:0">↻ Vernieuwen</button></div><div class="view-grid" id="officeApprovalsGrid"></div>';
+  document.getElementById('refreshOfficeApprovals').addEventListener('click',()=>loadOfficeApprovals(true));
+  loadOfficeApprovals();
  }else if(view==='journal'){
   viewPanel.innerHTML=head('Activiteitenjournaal','Activiteiten die door THE OFFICE en de medewerkers worden geregistreerd.')+
    '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;flex-wrap:wrap"><span id="officeJournalState" style="font-size:10px;color:#858b88">Journaal wordt geladen…</span><button class="view-action" id="refreshOfficeJournal" style="margin:0">↻ Vernieuwen</button></div><div class="view-grid" id="officeJournalGrid"></div>';
