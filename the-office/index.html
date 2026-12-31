@@ -131,8 +131,9 @@ officeBridgeFrame.addEventListener('load', () => {
 });
 
 window.addEventListener('message', event => {
-  if (event.origin !== 'https://bruyenneproductions.com') return;
-  if (event.source !== officeBridgeFrame.contentWindow) return;
+  // Apps Script HtmlService antwoordt vanuit een tijdelijke script.googleusercontent.com-host.
+  // Door de interne Google-iframe is event.source niet de buitenste iframe.
+  if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/i.test(event.origin)) return;
   const message = event.data;
   if (!message || message.type !== 'BP_OFFICE_RESPONSE' || !message.requestId) return;
 
