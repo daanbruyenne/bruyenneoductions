@@ -435,6 +435,46 @@ async function loadOfficeContent(force=false){
   if(state)state.textContent='De contentdatabase kon niet worden geladen: '+(error.message||'Onbekende fout')+'. Controleer je verbinding en probeer opnieuw.';
  }
 }
+async function loadOfficeCollection(sheetName,stateId,gridId,kind,force=false){
+ const state=document.getElementById(stateId),grid=document.getElementById(gridId);
+ if(state)state.textContent='Gegevens uit de beveiligde database ophalen…';
+ if(grid)grid.replaceChildren();
+ try{
+  const dashboard=await getOfficeDashboard(force);
+  if(!grid||!state)return;
+  const source=dashboard[sheetName]??dashboard[sheetName.toLowerCase()]??[];
+  const rows=normalizeOfficeRows(source);
+  state.textContent=rows.length+' '+(kind==='tasks'?'taken':'activiteiten')+' uit de centrale database.';
+  if(!rows.length){
+   state.textContent=kind==='tasks'?'Er staan nog geen taken in Office_Taken.':'Er staan nog geen activiteiten in Office_Journal.';
+   return;
+  }
+  rows.slice().reverse().forEach((row,index)=>{
+   const title=officeField(row,kind==='tasks'?['titel','task_title','task','opdracht','naam']:['event','activity','message','actie','gebeurtenis','omschrijving'])||kind==='tasks'?'Taak '+(rows.length-index):'Activiteit '+(rows.length-index);
+   const card=document.createElement('article');card.className='view-card';
+   const meta=document.createElement('div');meta.className='meta';
+   meta.textContent=[
+    officeField(row,['brand','merk','department','afdeling']),
+    officeField(row,kind==='tasks'?['priority','prioriteit']:['event_type','type','categorie']),
+    officeField(row,['created_at','aangemaakt_op','timestamp','datum'])
+   ].filter(Boolean).join(' · ')||(kind==='tasks'?'TAAK':'ACTIVITEIT');
+   const heading=document.createElement('h3');heading.textContent=title;
+   card.append(meta,heading);
+   const description=officeField(row,['description','beschrijving','details','content','notes','notities']);
+   if(description){const p=document.createElement('p');p.textContent=description;card.appendChild(p);}
+   const fields=kind==='tasks'
+    ?[['Verantwoordelijke',officeField(row,['assigned_to','owner','verantwoordelijke','medewerker','assignee'])],['Status',officeField(row,['status','task_status'])],['Deadline',officeField(row,['deadline','due_date','vervaldatum'])],['Prioriteit',officeField(row,['priority','prioriteit'])]]
+    :[['Medewerker',officeField(row,['actor','employee','medewerker','user','owner'])],['Type',officeField(row,['event_type','type','categorie'])],['Tijdstip',officeField(row,['created_at','timestamp','datum','time','tijd'])]];
+   fields.filter(([,value])=>value).forEach(([label,value])=>{
+    const p=document.createElement('p');const strong=document.createElement('strong');strong.textContent=label+': ';
+    p.append(strong,document.createTextNode(value));card.appendChild(p);
+   });
+   grid.appendChild(card);
+  });
+ }catch(error){
+  if(state)state.textContent='Laden mislukt: '+(error.message||'Onbekende fout')+'. Probeer opnieuw.';
+ }
+}
 function logActivity(message){journalEntries.unshift({time:new Date().toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'}),message});if(journalEntries.length>35)journalEntries.pop();}
 function agentStatus(p){
  const a=agents.find(x=>x.userData.person===p);if(!a)return 'Onbekend';
@@ -460,16 +500,20 @@ function openView(view){
  viewPanel.hidden=false;viewPanel.classList.add('open');
  const head=(title,sub)=>'<div class="view-panel-head"><div><h2>'+title+'</h2><p>'+sub+'</p></div><button class="view-panel-close" onclick="document.getElementById(\'viewPanel\').classList.remove(\'open\');document.getElementById(\'viewPanel\').hidden=true;document.querySelectorAll(\'.nav button[data-view]\').forEach(b=>b.classList.toggle(\'active\',b.dataset.view===\'office\'))">Terug naar bureau</button></div>';
  if(view==='tasks'){
-  const taskRows=people.map((p,i)=>{const st=agentStatus(p);const task=activeCollaboration&&activeCollaboration.members.includes(p.name)&&agents[i]?.userData.phaseName==='collaboration'?activeCollaboration.title:p.plan[0];const progress=st==='Pauze'?'Gepauzeerd':st==='Naar huis'?'Afgerond':st==='Samenwerking'?'In uitvoering':st==='Teammeeting'?'Bespreking':'In uitvoering';return '<article class="view-card"><div class="meta">TOEGEWEZEN AAN '+p.name.toUpperCase()+' · '+p.role.toUpperCase()+'</div><h3>'+task+'</h3><p>'+p.task+'</p><p><strong>Status:</strong> '+progress+'</p><p><strong>Medewerker:</strong> '+st+'</p></article>'}).join('');
-  viewPanel.innerHTML=head('Takenbord','Werkverdeling, verantwoordelijken en actuele voortgang.')+'<div class="view-grid">'+taskRows+'</div>';
+  viewPanel.innerHTML=head('Takenbord','Live werkverdeling uit Office_Taken, gekoppeld aan de centrale database.')+
+   '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;flex-wrap:wrap"><span id="officeTasksState" style="font-size:10px;color:#858b88">Taken worden geladen…</span><button class="view-action" id="refreshOfficeTasks" style="margin:0">↻ Vernieuwen</button></div><div class="view-grid" id="officeTasksGrid"></div>';
+  document.getElementById('refreshOfficeTasks').addEventListener('click',()=>loadOfficeCollection('Office_Taken','officeTasksState','officeTasksGrid','tasks',true));
+  loadOfficeCollection('Office_Taken','officeTasksState','officeTasksGrid','tasks');
  }else if(view==='content'){
   viewPanel.innerHTML=head('Contentplanning','Live overzicht van de concepten en campagnes die in Office_Content zijn opgeslagen.')+
    '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;flex-wrap:wrap"><span id="officeContentState" style="font-size:10px;color:#858b88">Contentdatabase wordt geladen…</span><button class="view-action" id="refreshOfficeContent" style="margin:0">↻ Vernieuwen</button></div><div class="view-grid" id="officeContentGrid"></div>';
   document.getElementById('refreshOfficeContent').addEventListener('click',()=>loadOfficeContent(true));
   loadOfficeContent();
  }else if(view==='journal'){
-  const entries=journalEntries.length?journalEntries:[{time:'--:--',message:'Het activiteitenjournaal staat klaar. Nieuwe gebeurtenissen verschijnen hier tijdens de simulatie.'}];
-  viewPanel.innerHTML=head('Activiteitenjournaal','Live registratie van bewegingen, werkmomenten en teamactiviteiten.')+'<div class="view-grid">'+entries.map((x,i)=>'<article class="view-card"><div class="meta">'+x.time+' · ACTIVITEIT '+String(i+1).padStart(2,'0')+'</div><p>'+x.message+'</p></article>').join('')+'</div>';
+  viewPanel.innerHTML=head('Activiteitenjournaal','Activiteiten die door THE OFFICE en de medewerkers worden geregistreerd.')+
+   '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;flex-wrap:wrap"><span id="officeJournalState" style="font-size:10px;color:#858b88">Journaal wordt geladen…</span><button class="view-action" id="refreshOfficeJournal" style="margin:0">↻ Vernieuwen</button></div><div class="view-grid" id="officeJournalGrid"></div>';
+  document.getElementById('refreshOfficeJournal').addEventListener('click',()=>loadOfficeCollection('Office_Journal','officeJournalState','officeJournalGrid','journal',true));
+  loadOfficeCollection('Office_Journal','officeJournalState','officeJournalGrid','journal');
  }else if(view==='settings'){
   viewPanel.innerHTML=head('Instellingen','Instellingen voor de visuele testdag.')+'<div class="view-grid"><article class="view-card"><h3>Simulatie</h3><p>De testdag duurt twee minuten en herhaalt automatisch.</p><button class="view-action" id="restartSimulation">Testdag opnieuw starten</button></article><article class="view-card"><h3>Geluid</h3><p>Er zijn momenteel geen geluidseffecten actief.</p></article><article class="view-card"><h3>Team</h3><p>7 fictieve medewerkers in de kantoorvisualisatie.</p></article></div>';
   document.getElementById('restartSimulation').onclick=()=>{simulationStart=performance.now();notify('Testdag opnieuw gestart');openView('office')};
