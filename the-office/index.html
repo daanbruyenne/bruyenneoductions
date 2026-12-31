@@ -450,7 +450,7 @@ async function loadOfficeCollection(sheetName,stateId,gridId,kind,force=false){
    return;
   }
   rows.slice().reverse().forEach((row,index)=>{
-   const title=officeField(row,kind==='tasks'?['titel','task_title','task','opdracht','naam']:['event','activity','message','actie','gebeurtenis','omschrijving'])||kind==='tasks'?'Taak '+(rows.length-index):'Activiteit '+(rows.length-index);
+   const title=officeField(row,kind==='tasks'?['titel','task_title','task','opdracht','naam']:['event','activity','message','actie','gebeurtenis','omschrijving'])||(kind==='tasks'?'Taak '+(rows.length-index):'Activiteit '+(rows.length-index));
    const card=document.createElement('article');card.className='view-card';
    const meta=document.createElement('div');meta.className='meta';
    meta.textContent=[
