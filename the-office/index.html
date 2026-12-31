@@ -112,50 +112,80 @@ const authError = document.getElementById('authError');
 // ID-token blijft uitsluitend in het geheugen van deze pagina; nooit in localStorage.
 let officeIdToken = '';
 
+const officeBridgeFrame = document.createElement('iframe');
+officeBridgeFrame.title = 'THE OFFICE beveiligde Google-verbinding';
+officeBridgeFrame.setAttribute('aria-hidden', 'true');
+officeBridgeFrame.style.cssText = 'position:fixed;width:1px;height:1px;left:-10px;bottom:-10px;border:0;opacity:0;pointer-events:none;';
+officeBridgeFrame.src = OFFICE_AUTH_CONFIG.endpoint + '?page=office-bridge';
+document.body.appendChild(officeBridgeFrame);
+
+let officeBridgeLoaded = false;
+let officeBridgeLoadResolve;
+const officeBridgeReady = new Promise(resolve => { officeBridgeLoadResolve = resolve; });
+const officeBridgeRequests = new Map();
+let officeBridgeRequestNumber = 0;
+
+officeBridgeFrame.addEventListener('load', () => {
+  officeBridgeLoaded = true;
+  officeBridgeLoadResolve();
+});
+
+window.addEventListener('message', event => {
+  if (event.origin !== 'https://bruyenneproductions.com') return;
+  if (event.source !== officeBridgeFrame.contentWindow) return;
+  const message = event.data;
+  if (!message || message.type !== 'BP_OFFICE_RESPONSE' || !message.requestId) return;
+
+  const pending = officeBridgeRequests.get(message.requestId);
+  if (!pending) return;
+  officeBridgeRequests.delete(message.requestId);
+  clearTimeout(pending.timeout);
+
+  if (message.error) pending.reject(new Error(message.error));
+  else pending.resolve(message.result);
+});
+
+async function officeBridgeCall(data) {
+  if (!officeBridgeLoaded) {
+    await Promise.race([
+      officeBridgeReady,
+      new Promise((_, reject) => setTimeout(() => reject(new Error('De Google Bridge laadt niet. Vernieuw THE OFFICE en probeer opnieuw.')), 20000))
+    ]);
+  }
+
+  const requestId = 'BP-' + Date.now() + '-' + (++officeBridgeRequestNumber);
+  return new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => {
+      officeBridgeRequests.delete(requestId);
+      reject(new Error('THE OFFICE kreeg geen antwoord van Google Apps Script. Probeer opnieuw.'));
+    }, 30000);
+
+    officeBridgeRequests.set(requestId, {resolve, reject, timeout});
+    officeBridgeFrame.contentWindow.postMessage({
+      type: 'BP_OFFICE_REQUEST',
+      requestId,
+      data
+    }, 'https://script.google.com');
+  });
+}
+
 async function officeApi(action, payload = {}) {
   if (!officeIdToken) {
     throw new Error('Je sessie is verlopen. Meld je opnieuw aan.');
   }
 
-  let response;
+  const data = await officeBridgeCall({
+    action: 'office-api',
+    officeAction: action,
+    idToken: officeIdToken,
+    payload
+  });
 
-  try {
-    response = await fetch(OFFICE_AUTH_CONFIG.endpoint, {
-      method: 'POST',
-      redirect: 'follow',
-      headers: {
-        'Content-Type': 'text/plain;charset=utf-8'
-      },
-      body: JSON.stringify({
-        action: 'office-api',
-        officeAction: action,
-        idToken: officeIdToken,
-        payload: payload
-      })
-    });
-  } catch (error) {
-    console.error('THE OFFICE netwerkfout:', error);
-    throw new Error('Apps Script is niet bereikbaar vanuit de browser. Controleer de netwerkverbinding.');
-  }
-
-  if (!response.ok) {
-    throw new Error('Serverfout: HTTP ' + response.status);
-  }
-
-  let data;
-
-  try {
-    data = await response.json();
-  } catch (error) {
-    throw new Error('Apps Script stuurde geen geldige JSON terug.');
-  }
-
-  if (!data.ok) {
-    if (data.code === 'AUTH_REQUIRED' || data.code === 'AUTH_EXPIRED') {
+  if (!data || !data.ok) {
+    if (data && (data.code === 'AUTH_REQUIRED' || data.code === 'AUTH_EXPIRED')) {
       officeIdToken = '';
     }
-
-    throw new Error(data.error || 'De Office-aanvraag is mislukt.');
+    throw new Error((data && data.error) || 'De Office-aanvraag is mislukt.');
   }
 
   return data;
@@ -167,13 +197,11 @@ function showAuthError(message){ authError.textContent = message || 'Aanmelden i
 async function verifyOfficeCredential(response){
   authError.textContent = 'Account wordt gecontroleerd…';
   try {
-    const result = await fetch(OFFICE_AUTH_CONFIG.endpoint, {
-      method: 'POST',
-      headers: {'Content-Type':'text/plain;charset=utf-8'},
-      body: JSON.stringify({action:'office-authenticate',idToken:response.credential})
+    const data = await officeBridgeCall({
+      action: 'office-authenticate',
+      idToken: response.credential
     });
-    const data = await result.json();
-    if (!data.ok) throw new Error(data.error || 'Geen toegang tot THE OFFICE.');
+    if (!data || !data.ok) throw new Error((data && data.error) || 'Geen toegang tot THE OFFICE.');
     officeIdToken = response.credential;
     authScreen.style.display = 'none';
     officeApp.classList.remove('auth-locked');
