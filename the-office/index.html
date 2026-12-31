@@ -464,6 +464,25 @@ async function loadOfficeContent(force=false){
   if(state)state.textContent='De contentdatabase kon niet worden geladen: '+(error.message||'Onbekende fout')+'. Controleer je verbinding en probeer opnieuw.';
  }
 }
+function showOfficeTaskComposer(){
+ const host=document.getElementById('officeTaskComposer');if(!host)return;
+ host.innerHTML='<article class="view-card" style="grid-column:1/-1;margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><div class="meta">NIEUWE OPDRACHT</div><h3>Taak aanmaken</h3></div><button type="button" class="view-action" id="closeOfficeTaskComposer" style="margin:0">Sluiten</button></div><form id="officeTaskForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px"><label style="font-size:10px;color:#737b76">Titel<input name="title" required maxlength="200" placeholder="Wat moet er gebeuren?" class="office-field"></label><label style="font-size:10px;color:#737b76">Merk / afdeling<select name="brand" required class="office-field"><option>Bruyenne Productions</option><option>BL-Studios</option><option>Stage Creations</option><option>Loopmans & Co</option></select></label><label style="font-size:10px;color:#737b76">Type<select name="type" class="office-field"><option>Algemeen</option><option>Content</option><option>Campagne</option><option>Design</option><option>Social media</option><option>Analyse</option><option>Project</option></select></label><label style="font-size:10px;color:#737b76">Prioriteit<select name="priority" class="office-field"><option>Normaal</option><option>Laag</option><option>Hoog</option><option>Dringend</option></select></label><label style="font-size:10px;color:#737b76">Verantwoordelijke<select name="assignee" class="office-field"><option>Maya</option><option>Sophie</option><option>Charlie</option><option>Daisy</option><option>Alex</option><option>Parker</option><option>Cameron</option></select></label><label style="font-size:10px;color:#737b76">Deadline<input name="deadline" type="date" class="office-field"></label><label style="font-size:10px;color:#737b76;grid-column:1/-1">Omschrijving<textarea name="description" rows="3" maxlength="4000" placeholder="Extra context, resultaat of aandachtspunten…" class="office-field"></textarea></label><div style="grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button class="view-action" type="submit" id="submitOfficeTask">Taak opslaan</button><span id="officeTaskComposerState" style="font-size:10px;color:#858b88">De taak wordt rechtstreeks opgeslagen in Office_Taken.</span></div></form></article>';
+ const style=document.createElement('style');style.textContent='.office-field{display:block;width:100%;margin-top:5px;border:1px solid #e3e2da;border-radius:7px;background:#fff;padding:9px;font:inherit;font-size:11px;color:#252a2b;min-width:0}';host.appendChild(style);
+ document.getElementById('closeOfficeTaskComposer').addEventListener('click',()=>host.replaceChildren());
+ document.getElementById('officeTaskForm').addEventListener('submit',async event=>{
+  event.preventDefault();const form=event.currentTarget,button=document.getElementById('submitOfficeTask'),state=document.getElementById('officeTaskComposerState');
+  const values=Object.fromEntries(new FormData(form).entries());
+  const payload={title:values.title.trim(),brand:values.brand,description:values.description.trim(),type:values.type,priority:values.priority,assignee:values.assignee,deadline:values.deadline};
+  if(!payload.title||!payload.brand){state.textContent='Titel en merk zijn verplicht.';return;}
+  button.disabled=true;button.textContent='Opslaan…';state.textContent='Taak wordt veilig opgeslagen…';
+  try{
+   const response=await officeApi('create-task',payload);const result=response.result||{};
+   state.textContent='Taak opgeslagen'+(result.id?' · '+result.id:'')+'.';
+   button.textContent='Opgeslagen';await loadOfficeCollection('Office_Taken','officeTasksState','officeTasksGrid','tasks',true);
+   logActivity('Een nieuwe taak werd toegewezen aan '+payload.assignee+'.');
+  }catch(error){state.textContent='Opslaan mislukt: '+(error.message||'Onbekende fout');button.disabled=false;button.textContent='Opnieuw proberen';}
+ });
+}
 async function loadOfficeCollection(sheetName,stateId,gridId,kind,force=false){
  const state=document.getElementById(stateId),grid=document.getElementById(gridId);
  if(state)state.textContent='Gegevens uit de beveiligde database ophalen…';
@@ -530,8 +549,9 @@ function openView(view){
  const head=(title,sub)=>'<div class="view-panel-head"><div><h2>'+title+'</h2><p>'+sub+'</p></div><button class="view-panel-close" onclick="document.getElementById(\'viewPanel\').classList.remove(\'open\');document.getElementById(\'viewPanel\').hidden=true;document.querySelectorAll(\'.nav button[data-view]\').forEach(b=>b.classList.toggle(\'active\',b.dataset.view===\'office\'))">Terug naar bureau</button></div>';
  if(view==='tasks'){
   viewPanel.innerHTML=head('Takenbord','Live werkverdeling uit Office_Taken, gekoppeld aan de centrale database.')+
-   '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;flex-wrap:wrap"><span id="officeTasksState" style="font-size:10px;color:#858b88">Taken worden geladen…</span><button class="view-action" id="refreshOfficeTasks" style="margin:0">↻ Vernieuwen</button></div><div class="view-grid" id="officeTasksGrid"></div>';
+   '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;flex-wrap:wrap"><span id="officeTasksState" style="font-size:10px;color:#858b88">Taken worden geladen…</span><div style="display:flex;gap:7px"><button class="view-action" id="newOfficeTask" style="margin:0">+ Nieuwe taak</button><button class="view-action" id="refreshOfficeTasks" style="margin:0">↻ Vernieuwen</button></div></div><div id="officeTaskComposer"></div><div class="view-grid" id="officeTasksGrid"></div>';
   document.getElementById('refreshOfficeTasks').addEventListener('click',()=>loadOfficeCollection('Office_Taken','officeTasksState','officeTasksGrid','tasks',true));
+  document.getElementById('newOfficeTask').addEventListener('click',showOfficeTaskComposer);
   loadOfficeCollection('Office_Taken','officeTasksState','officeTasksGrid','tasks');
  }else if(view==='content'){
   viewPanel.innerHTML=head('Contentplanning','Live overzicht van de concepten en campagnes die in Office_Content zijn opgeslagen.')+
