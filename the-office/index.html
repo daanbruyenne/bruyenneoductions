@@ -111,21 +111,58 @@ const officeApp = document.getElementById('officeApp');
 const authError = document.getElementById('authError');
 // ID-token blijft uitsluitend in het geheugen van deze pagina; nooit in localStorage.
 let officeIdToken = '';
+
 async function officeApi(action, payload = {}) {
-  if (!officeIdToken) throw new Error('Je sessie is verlopen. Meld je opnieuw aan.');
-  const response = await fetch(OFFICE_AUTH_CONFIG.endpoint, {
-    method: 'POST',
-    headers: {'Content-Type':'text/plain;charset=utf-8'},
-    body: JSON.stringify({action:'office-api', officeAction:action, idToken:officeIdToken, payload})
-  });
-  const data = await response.json();
+  if (!officeIdToken) {
+    throw new Error('Je sessie is verlopen. Meld je opnieuw aan.');
+  }
+
+  let response;
+
+  try {
+    response = await fetch(OFFICE_AUTH_CONFIG.endpoint, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: {
+        'Content-Type': 'text/plain;charset=utf-8'
+      },
+      body: JSON.stringify({
+        action: 'office-api',
+        officeAction: action,
+        idToken: officeIdToken,
+        payload: payload
+      })
+    });
+  } catch (error) {
+    console.error('THE OFFICE netwerkfout:', error);
+    throw new Error('Apps Script is niet bereikbaar vanuit de browser. Controleer de netwerkverbinding.');
+  }
+
+  if (!response.ok) {
+    throw new Error('Serverfout: HTTP ' + response.status);
+  }
+
+  let data;
+
+  try {
+    data = await response.json();
+  } catch (error) {
+    throw new Error('Apps Script stuurde geen geldige JSON terug.');
+  }
+
   if (!data.ok) {
-    if (data.code === 'AUTH_REQUIRED' || data.code === 'AUTH_EXPIRED') officeIdToken = '';
+    if (data.code === 'AUTH_REQUIRED' || data.code === 'AUTH_EXPIRED') {
+      officeIdToken = '';
+    }
+
     throw new Error(data.error || 'De Office-aanvraag is mislukt.');
   }
+
   return data;
 }
+
 window.officeApi = officeApi;
+
 function showAuthError(message){ authError.textContent = message || 'Aanmelden is niet gelukt. Probeer opnieuw.'; }
 async function verifyOfficeCredential(response){
   authError.textContent = 'Account wordt gecontroleerd…';
