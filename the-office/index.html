@@ -45,10 +45,22 @@ button{font:inherit;color:inherit;cursor:pointer}.app{height:100vh;display:grid;
 @media(max-width:500px){.passport-body{padding:14px}.passport-photo{width:82px;height:98px}.passport-name{font-size:17px}}
 @media(max-width:900px){.app{grid-template-columns:56px minmax(0,1fr) 205px}.righthead{padding:0 11px}.topbar{padding:0 16px}.floor-tabs{transform:scale(.88);transform-origin:left bottom}}
 @media(max-width:650px){html,body{overflow:auto}.app{height:auto;min-height:100vh;grid-template-columns:48px minmax(0,1fr)}.sidebar{grid-row:1 / span 2;padding:12px 4px}.nav button{width:39px;height:39px}.workspace{height:76vh;min-height:540px}.rightpanel{grid-column:2;border-left:0;border-top:1px solid var(--line)}.righthead{height:48px}.team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:210px}.activity{margin-top:8px}.topbar{height:58px}.heading h1{font-size:16px}.topright{gap:8px}.floor-tabs{left:7px;bottom:7px;transform:scale(.72);transform-origin:left bottom}.scene-tools{top:8px;right:8px}}
+
+.auth-screen{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 35%,#fff 0%,#f0efe9 70%,#e8e7df 100%)}
+.auth-card{width:min(410px,100%);background:#fff;border:1px solid #e6e5df;border-radius:16px;padding:30px;box-shadow:0 18px 55px #252a2b12;text-align:center}
+.auth-mark{width:46px;height:46px;margin:0 auto 18px;border-radius:12px;background:#263a36;color:#fff;display:grid;place-items:center;font-size:15px;font-weight:800}
+.auth-card h1{font-size:21px;margin:0 0 7px;letter-spacing:-.4px}
+.auth-card p{font-size:11px;color:#858b88;line-height:1.6;margin:0 0 22px}
+.auth-google{display:flex;justify-content:center;min-height:44px}
+.auth-error{min-height:18px;margin-top:14px!important;color:#a34b43!important;font-size:10px!important}
+.auth-note{margin-top:16px!important;font-size:9px!important;color:#a0a49e!important}
+.app.auth-locked{visibility:hidden}
+
 </style>
 </head>
 <body>
-<div class="app">
+<section class="auth-screen" id="authScreen"><div class="auth-card"><div class="auth-mark">BP</div><h1>THE OFFICE</h1><p>Meld je aan met je goedgekeurde Bruyenne Productions Google-account om verder te gaan.</p><div class="auth-google" id="googleSignIn"></div><p class="auth-error" id="authError" role="status"></p><p class="auth-note">Beveiligde toegang · Bruyenne Productions</p></div></section>
+<div class="app auth-locked" id="officeApp">
 <aside class="sidebar">
  <div class="logo">BP</div>
  <nav class="nav" aria-label="Hoofdnavigatie">
@@ -88,6 +100,57 @@ button{font:inherit;color:inherit;cursor:pointer}.app{height:100vh;display:grid;
 </div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+
+const OFFICE_AUTH_CONFIG = {
+  clientId: '3021763616-v1c8pm6j3ivl7t1rvc6i9rgm76n45p8u.apps.googleusercontent.com',
+  endpoint: 'https://script.google.com/macros/s/AKfycbz-ZNhT9iMXNV7t6LO-Xfe3vasG9eG0Q6fuxjTgJ4cHeQB-v4wdhw9mAezvLTQZZLUagw/exec'
+};
+const authScreen = document.getElementById('authScreen');
+const officeApp = document.getElementById('officeApp');
+const authError = document.getElementById('authError');
+function showAuthError(message){ authError.textContent = message || 'Aanmelden is niet gelukt. Probeer opnieuw.'; }
+async function verifyOfficeCredential(response){
+  authError.textContent = 'Account wordt gecontroleerd…';
+  try {
+    const result = await fetch(OFFICE_AUTH_CONFIG.endpoint, {
+      method: 'POST',
+      headers: {'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({action:'office-authenticate',idToken:response.credential})
+    });
+    const data = await result.json();
+    if (!data.ok) throw new Error(data.error || 'Geen toegang tot THE OFFICE.');
+    authScreen.style.display = 'none';
+    officeApp.classList.remove('auth-locked');
+    document.querySelector('.openpill').textContent = '● Aangemeld · ' + data.name;
+  } catch (error) {
+    showAuthError(error.message || 'De verbinding met de beveiligde login is mislukt.');
+  }
+}
+function initOfficeGoogleLogin(){
+  if (!window.google?.accounts?.id) {
+    showAuthError('Google-login wordt geladen. Vernieuw de pagina als dit blijft duren.');
+    return;
+  }
+  window.google.accounts.id.initialize({
+    client_id: OFFICE_AUTH_CONFIG.clientId,
+    callback: verifyOfficeCredential,
+    auto_select: false,
+    cancel_on_tap_outside: true
+  });
+  window.google.accounts.id.renderButton(document.getElementById('googleSignIn'), {
+    type:'standard', theme:'outline', size:'large', text:'signin_with',
+    shape:'rectangular', width:280, logo_alignment:'left'
+  });
+}
+const googleScript = document.createElement('script');
+googleScript.src = 'https://accounts.google.com/gsi/client';
+googleScript.async = true;
+googleScript.defer = true;
+googleScript.onload = initOfficeGoogleLogin;
+googleScript.onerror = () => showAuthError('Google-login kon niet geladen worden.');
+document.head.appendChild(googleScript);
+
 
 const people=[
  {name:'Maya',role:'Marketing Manager',initials:'MY',plan:['Campagnekalender voor Q1 controleren','Nieuwe campagnebriefing voorbereiden','Weekplanning met Sophie afstemmen'],task:'Bewaakt de marketingstrategie, campagnes en positionering.',photoIndex:0,shirt:0xb76f50,hair:0x49332b,skin:0xd9a77f,trousers:0x344653,desk:[-7.4,-5.0]},
